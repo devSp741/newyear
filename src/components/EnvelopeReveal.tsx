@@ -5,28 +5,32 @@ interface EnvelopeRevealProps {
   recipientName: string;
   senderName: string;
   targetYear: number;
-  onEnter: (withSound: boolean) => void;
+  onUnlockAudio: (withSound: boolean) => void;
+  onEnter: () => void;
 }
 
 export function EnvelopeReveal({
   recipientName,
   senderName,
   targetYear,
+  onUnlockAudio,
   onEnter,
 }: EnvelopeRevealProps) {
   const [isOpening, setIsOpening] = useState(false);
 
   const handleTrigger = (withSound: boolean) => {
     if (isOpening) return;
+    // Unlock Web Audio / HTMLAudio synchronously inside the click gesture for iOS & mobile browsers
+    onUnlockAudio(withSound);
     setIsOpening(true);
     window.setTimeout(() => {
-      onEnter(withSound);
+      onEnter();
     }, 520);
   };
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center px-5 py-8 transition-all duration-700 ${
+      className={`fixed inset-0 z-50 flex items-center justify-center overflow-y-auto px-5 py-8 transition-all duration-700 ${
         isOpening ? 'pointer-events-none scale-105 opacity-0' : 'opacity-100'
       }`}
     >
@@ -41,7 +45,7 @@ export function EnvelopeReveal({
       <div className="paper-grain absolute inset-0 mix-blend-multiply" />
 
       {/* Envelope Stationery Card */}
-      <div className="relative w-full max-w-lg rounded-[28px] border border-[#C88A6B]/30 bg-[#FFFDFB]/92 p-7 text-center shadow-[0_24px_70px_-22px_rgba(94,23,46,0.16)] sm:p-11">
+      <div className="relative my-auto w-full max-w-lg rounded-[28px] border border-[#C88A6B]/30 bg-[#FFFDFB]/92 p-7 text-center shadow-[0_24px_70px_-22px_rgba(94,23,46,0.16)] sm:p-11">
         {/* Fine Inner Stationery Frame */}
         <div className="pointer-events-none absolute inset-3 rounded-[20px] border border-[#C88A6B]/18" />
 

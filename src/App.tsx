@@ -108,14 +108,25 @@ export function App() {
     };
   }, [entered]);
 
+  useEffect(() => {
+    document.body.style.overflow = entered ? '' : 'hidden';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [entered]);
+
   const effectiveNightMix = midnightMode ? Math.max(scrollNightMix, 0.92) : scrollNightMix;
 
-  const handleEnvelopeOpen = (withSound: boolean) => {
-    setEntered(true);
+  const handleUnlockAudio = (withSound: boolean) => {
     if (withSound) {
       soundEngine.playSealBreak();
       void soundEngine.startMusic();
     }
+  };
+
+  const handleEnvelopeOpen = () => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    setEntered(true);
   };
 
   const handleToggleMidnight = () => {
@@ -161,6 +172,7 @@ export function App() {
           recipientName={config.recipientName}
           senderName={config.senderName}
           targetYear={config.targetYear}
+          onUnlockAudio={handleUnlockAudio}
           onEnter={handleEnvelopeOpen}
         />
       )}

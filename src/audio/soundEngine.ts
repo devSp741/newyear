@@ -390,7 +390,13 @@ class SoundEngine {
         this.emit();
       });
     }
-    if (this.customAudioEl.src !== new URL(url, window.location.origin).href) {
+    let resolvedUrl = url;
+    try {
+      resolvedUrl = new URL(url, window.location.origin).href;
+    } catch {
+      resolvedUrl = url;
+    }
+    if (this.customAudioEl.src !== resolvedUrl) {
       this.customAudioEl.src = url;
     }
     this.customAudioEl.muted = this.isMuted;
