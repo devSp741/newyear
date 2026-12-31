@@ -187,14 +187,22 @@ export function MemoryGallery({
                   !isFront ? 'cursor-pointer' : ''
                 }`}
               >
-                {/* Photo Canvas Area */}
-                <div className="relative flex-1 overflow-hidden rounded-lg">
+                {/* Photo Canvas Area — displays any aspect ratio completely uncropped */}
+                <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-lg bg-[#F5EAE3]">
                   {item.imageUrl ? (
-                    <img
-                      src={item.imageUrl}
-                      alt={item.caption}
-                      className="h-full w-full object-cover"
-                    />
+                    <>
+                      <img
+                        src={item.imageUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+                      />
+                      <img
+                        src={item.imageUrl}
+                        alt={item.caption}
+                        className="relative z-10 max-h-full max-w-full object-contain"
+                      />
+                    </>
                   ) : (
                     <div
                       className={`relative flex h-full w-full flex-col items-center justify-center border ${art.ring} p-6 text-center`}
@@ -213,7 +221,7 @@ export function MemoryGallery({
                   {isFront && !isPreview && (
                     <label
                       onClick={(e) => e.stopPropagation()}
-                      className="absolute bottom-3 right-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/50 bg-[#1B0D16]/75 px-3.5 py-1.5 text-xs font-medium text-[#FFFDFB] backdrop-blur-md transition-transform hover:scale-105"
+                      className="absolute bottom-3 right-3 z-20 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/50 bg-[#1B0D16]/75 px-3.5 py-1.5 text-xs font-medium text-[#FFFDFB] backdrop-blur-md transition-transform hover:scale-105"
                     >
                       {item.imageUrl ? (
                         <>
@@ -236,7 +244,7 @@ export function MemoryGallery({
                   )}
 
                   {/* Frame Counter Badge */}
-                  <span className="tabular-nums-clean absolute left-3 top-3 rounded-full bg-[#FFFDFB]/90 px-2.5 py-1 text-[10px] font-semibold tracking-widest text-[#6B213A]">
+                  <span className="tabular-nums-clean absolute left-3 top-3 z-20 rounded-full bg-[#FFFDFB]/90 px-2.5 py-1 text-[10px] font-semibold tracking-widest text-[#6B213A]">
                     {String(idx + 1).padStart(2, '0')} /{' '}
                     {String(memories.length).padStart(2, '0')}
                   </span>

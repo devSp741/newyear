@@ -18,3 +18,4 @@ export function triggerHaptic(pattern: number | readonly number[] = HAPTICS.tap)
     // Ignore on browsers/devices without vibration support
   }
 }
+
