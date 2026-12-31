@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MailOpen, Music, Sparkles, VolumeX } from 'lucide-react';
+import { Heart, MailOpen, Music, VolumeX } from 'lucide-react';
 
 interface EnvelopeRevealProps {
   recipientName: string;
@@ -65,8 +65,8 @@ export function EnvelopeReveal({
 
         <div className="relative z-10 flex flex-col items-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#C88A6B]/25 bg-[#FAF2EC] px-4 py-1.5 text-[11px] font-semibold tracking-[0.22em] text-[#6B213A] uppercase">
-            <Sparkles className="h-3.5 w-3.5 text-[#C88A6B]" />
-            <span>A Private {targetYear} Keepsake</span>
+            <Heart className="h-3.5 w-3.5 text-[#C88A6B]" fill="currentColor" />
+            <span>For My Forever · {targetYear}</span>
           </div>
 
           <p className="mt-7 font-serif text-lg italic text-[#7A5A58] sm:text-xl">

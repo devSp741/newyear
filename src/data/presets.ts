@@ -7,65 +7,65 @@ export const PRESET_CONFIGS: Record<PresetMode, WishConfig> = {
     senderName: 'Satyam',
     targetYear: 2027,
     constellationShape: 'heart',
-    eyebrow: 'A NEW YEAR KEEPSAKE · 2027',
-    headline: 'Some souls turn ordinary days into quiet magic.',
-    subheadline: 'Connect the stars, add your favorite photos, and make a midnight wish.',
+    eyebrow: 'STEPPING INTO OUR FOREVER',
+    headline: 'Every passing year brought me closer to you.',
+    subheadline: 'Connect the stars, add our moments, and make a wish for our 2027.',
     constellationTag: 'Written in the stars',
     memories: [
       {
         id: 'm1',
-        caption: 'Golden evenings and endless conversations.',
+        caption: 'The smile that already feels like home.',
         palette: 'rose',
       },
       {
         id: 'm2',
-        caption: 'Rainy drives & our favourite playlist.',
+        caption: 'Counting every quiet moment beside you.',
         palette: 'lavender',
       },
       {
         id: 'm3',
-        caption: 'Laughing until we forgot the time.',
+        caption: 'From choosing you once, to choosing you for life.',
         palette: 'champagne',
       },
       {
         id: 'm4',
-        caption: 'Standing together at the edge of 2027.',
+        caption: 'Next chapter: forever together.',
         palette: 'plum',
       },
     ],
     lanterns: [
       {
         id: 'l1',
-        title: 'Sunrise Getaway',
-        detail: 'One slow morning trip together with zero alarms.',
+        title: 'Our Forever Year',
+        detail: 'Stepping into 2027 hand in hand, ready for every milestone ahead.',
       },
       {
         id: 'l2',
-        title: 'Unplugged Sundays',
-        detail: 'Long coffees, warm talks, phones tucked away.',
+        title: 'Quiet Chai Mornings',
+        detail: 'Slow mornings together before the rest of the world wakes up.',
       },
       {
         id: 'l3',
-        title: 'Always Your Calm',
-        detail: 'Standing steady beside you through every high and low.',
+        title: 'Always Your Home',
+        detail: 'Through every busy week or loud day, my shoulder is yours first.',
       },
       {
         id: 'l4',
-        title: 'Late-Night Detours',
-        detail: 'Saying yes to spontaneous drives and ice cream runs.',
+        title: 'A Lifetime of Trips',
+        detail: 'Collecting sunsets, long drives, and memories as one.',
       },
       {
         id: 'l5',
-        title: 'Gentle Growth',
-        detail: 'A peaceful, glowing 2027 filled with your dreams.',
+        title: 'Every Prayer Answered',
+        detail: 'May 2027 bring you peace, joy, and everything your heart deserves.',
       },
     ],
-    letterSalutation: 'Dearest Anjali,',
+    letterSalutation: 'My Dearest Anjali,',
     letterParagraphs: [
-      'Thank you for bringing warmth, laughter, and quiet magic into my life. Having you around makes every ordinary day feel worth keeping.',
-      'As 2027 begins, I wish you calm mornings, bright wins, and endless reasons to smile.',
+      'As this year turns its final page, my biggest blessing is simply having you in my life. You turned my ordinary days into something I look forward to with my whole heart.',
+      'Soon you will walk beside me not just in memories, but for a lifetime. Wishing you a radiant 2027 — peaceful, joyful, and ours in every way.',
     ],
-    letterSignOff: 'Always yours,',
+    letterSignOff: 'Yours for this year and every one after,',
   },
 
   friend: {
@@ -190,8 +190,8 @@ export const PRESET_CONFIGS: Record<PresetMode, WishConfig> = {
 
 export const PRESET_LABELS: Record<PresetMode, { title: string; subtitle: string }> = {
   partner: {
-    title: 'Special Someone',
-    subtitle: 'Heart constellation & warm moments',
+    title: 'Fiancée / Partner',
+    subtitle: 'Heart constellation & forever promises',
   },
   friend: {
     title: 'Best Friend',
@@ -239,7 +239,19 @@ interface CompactSharePayload {
   al?: string;
 }
 
-export function buildShareUrl(config: WishConfig, previewMode = true): string {
+export interface ShareBuildResult {
+  url: string;
+  embeddedPhotosCount: number;
+  skippedPhotosCount: number;
+  skippedLocalAudio: boolean;
+}
+
+const MAX_SAFE_VERCEL_URL_LENGTH = 13500;
+
+export function buildShareUrlWithReport(
+  config: WishConfig,
+  previewMode = true
+): ShareBuildResult {
   const base = PRESET_CONFIGS[config.preset];
   const payload: CompactSharePayload = { p: config.preset };
 
@@ -255,30 +267,94 @@ export function buildShareUrl(config: WishConfig, previewMode = true): string {
   }
   if (config.letterSignOff !== base.letterSignOff) payload.lo = config.letterSignOff;
 
-  const cleanedMemories = config.memories.map((m) => ({
-    ...m,
-    imageUrl: m.imageUrl && /^https?:\/\//i.test(m.imageUrl) ? m.imageUrl : undefined,
-  }));
-  if (JSON.stringify(cleanedMemories) !== JSON.stringify(base.memories)) {
-    payload.mem = cleanedMemories;
-  }
-
   if (JSON.stringify(config.lanterns) !== JSON.stringify(base.lanterns)) {
     payload.lan = config.lanterns;
   }
 
-  if (config.customAudioUrl && /^https?:\/\//i.test(config.customAudioUrl)) {
-    payload.au = config.customAudioUrl;
-    if (config.customAudioLabel) payload.al = config.customAudioLabel;
+  let skippedLocalAudio = false;
+  if (config.customAudioUrl) {
+    if (/^https?:\/\//i.test(config.customAudioUrl)) {
+      payload.au = config.customAudioUrl;
+      if (config.customAudioLabel) payload.al = config.customAudioLabel;
+    } else if (config.customAudioUrl.startsWith('blob:')) {
+      skippedLocalAudio = true;
+    }
   }
 
-  const url = new URL(window.location.href);
-  url.search = '';
-  url.searchParams.set('w', toBase64Url(JSON.stringify(payload)));
-  if (previewMode) {
-    url.searchParams.set('preview', '1');
+  const makeUrl = (p: CompactSharePayload): string => {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.searchParams.set('w', toBase64Url(JSON.stringify(p)));
+    if (previewMode) {
+      url.searchParams.set('preview', '1');
+    }
+    return url.toString();
+  };
+
+  // Embed HTTPS URLs and compact compressed data:image thumbnails within safe Vercel URL budget
+  let embeddedPhotosCount = 0;
+  let skippedPhotosCount = 0;
+
+  const workingMemories = config.memories.map((m) => ({
+    ...m,
+    imageUrl:
+      m.imageUrl && (/^https?:\/\//i.test(m.imageUrl) || m.imageUrl.startsWith('data:image/'))
+        ? m.imageUrl
+        : undefined,
+  }));
+
+  // Iteratively trim uploaded data:image photos from last to first only if URL exceeds safe limit
+  let candidateMemories = workingMemories.map((m) => ({ ...m }));
+  const totalUploaded = candidateMemories.filter((m) => Boolean(m.imageUrl)).length;
+
+  for (let pass = 0; pass <= candidateMemories.length; pass += 1) {
+    const testPayload: CompactSharePayload = { ...payload };
+    if (JSON.stringify(candidateMemories) !== JSON.stringify(base.memories)) {
+      testPayload.mem = candidateMemories;
+    }
+    const candidateUrl = makeUrl(testPayload);
+    if (candidateUrl.length <= MAX_SAFE_VERCEL_URL_LENGTH) {
+      embeddedPhotosCount = candidateMemories.filter((m) => Boolean(m.imageUrl)).length;
+      skippedPhotosCount = Math.max(0, totalUploaded - embeddedPhotosCount);
+      return {
+        url: candidateUrl,
+        embeddedPhotosCount,
+        skippedPhotosCount,
+        skippedLocalAudio,
+      };
+    }
+
+    // Drop the last remaining data:image entry and retry
+    const dropIdx = [...candidateMemories]
+      .reverse()
+      .findIndex((m) => m.imageUrl?.startsWith('data:image/'));
+    if (dropIdx === -1) break;
+    const actualIdx = candidateMemories.length - 1 - dropIdx;
+    candidateMemories[actualIdx] = { ...candidateMemories[actualIdx], imageUrl: undefined };
   }
-  return url.toString();
+
+  // Final safe URL fallback without embedded photos
+  const fallbackMemories = candidateMemories.map((m) => ({
+    ...m,
+    imageUrl: m.imageUrl && /^https?:\/\//i.test(m.imageUrl) ? m.imageUrl : undefined,
+  }));
+  if (JSON.stringify(fallbackMemories) !== JSON.stringify(base.memories)) {
+    payload.mem = fallbackMemories;
+  }
+
+  embeddedPhotosCount = fallbackMemories.filter((m) => Boolean(m.imageUrl)).length;
+  skippedPhotosCount = Math.max(0, totalUploaded - embeddedPhotosCount);
+
+  return {
+    url: makeUrl(payload),
+    embeddedPhotosCount,
+    skippedPhotosCount,
+    skippedLocalAudio,
+  };
+}
+
+export function buildShareUrl(config: WishConfig, previewMode = true): string {
+  return buildShareUrlWithReport(config, previewMode).url;
 }
 
 export function hydrateWishFromUrl(): { config: WishConfig; isPreview: boolean } {

@@ -9,13 +9,13 @@ export const BUILTIN_TRACKS: TrackInfo[] = [
   {
     id: 0,
     title: 'Warm Felt Piano',
-    subtitle: 'Soft Acoustic Ballad · 62 BPM',
+    subtitle: 'Soft Acoustic Ballad',
     bpm: 62,
   },
   {
     id: 1,
     title: 'Starlight Ambient Pad',
-    subtitle: 'Velvet Rhodes & Chimes · 54 BPM',
+    subtitle: 'Velvet Evening Chords',
     bpm: 54,
   },
 ];
@@ -40,75 +40,43 @@ interface FeltStep {
   dur?: number;
 }
 
-// Track 0: Warm Einaudi-style Felt Piano in F Major (62 BPM, gentle 8th-note flow)
-// Warm mid-register frequencies (174–523 Hz), zero shrill high notes, zero sawtooth buzz
 const FELT_PIANO_STEPS: FeltStep[] = [
-  // Fmaj9
-  { bass: 87.31, chord: [174.61, 220.0, 261.63, 329.63], piano: 392.0, vel: 0.72, dur: 1.6 },
-  { piano: 261.63, vel: 0.45, dur: 1.1 },
-  { piano: 329.63, vel: 0.52, dur: 1.2 },
-  { piano: 392.0, vel: 0.58, dur: 1.4 },
-  { piano: 440.0, vel: 0.65, dur: 1.8 },
-  { piano: 329.63, vel: 0.42, dur: 1.1 },
-  { piano: 392.0, vel: 0.48, dur: 1.2 },
-  { piano: 261.63, vel: 0.38, dur: 1.1 },
-
-  // C/E
-  { bass: 82.41, chord: [164.81, 196.0, 261.63, 293.66], piano: 392.0, vel: 0.68, dur: 1.6 },
-  { piano: 261.63, vel: 0.42, dur: 1.0 },
-  { piano: 293.66, vel: 0.5, dur: 1.2 },
-  { piano: 392.0, vel: 0.56, dur: 1.4 },
-  { piano: 349.23, vel: 0.6, dur: 1.7 },
-  { piano: 293.66, vel: 0.44, dur: 1.1 },
+  { bass: 87.31, chord: [174.61, 220.0, 261.63, 329.63], piano: 392.0, vel: 0.65, dur: 1.6 },
+  { piano: 261.63, vel: 0.42, dur: 1.1 },
   { piano: 329.63, vel: 0.48, dur: 1.2 },
-  { piano: 261.63, vel: 0.4, dur: 1.1 },
-
-  // Dm9
-  { bass: 73.42, chord: [146.83, 220.0, 261.63, 329.63], piano: 349.23, vel: 0.7, dur: 1.6 },
-  { piano: 220.0, vel: 0.44, dur: 1.1 },
-  { piano: 261.63, vel: 0.5, dur: 1.2 },
-  { piano: 349.23, vel: 0.55, dur: 1.3 },
-  { piano: 440.0, vel: 0.64, dur: 1.8 },
-  { piano: 349.23, vel: 0.45, dur: 1.1 },
-  { piano: 329.63, vel: 0.48, dur: 1.2 },
-  { piano: 261.63, vel: 0.38, dur: 1.1 },
-
-  // Bbmaj7 -> Csus4
-  { bass: 116.54, chord: [174.61, 220.0, 293.66, 349.23], piano: 293.66, vel: 0.68, dur: 1.6 },
-  { piano: 220.0, vel: 0.42, dur: 1.1 },
-  { piano: 293.66, vel: 0.5, dur: 1.2 },
-  { piano: 349.23, vel: 0.56, dur: 1.4 },
-  { bass: 130.81, piano: 329.63, vel: 0.62, dur: 1.7 },
-  { piano: 261.63, vel: 0.44, dur: 1.1 },
+  { piano: 392.0, vel: 0.52, dur: 1.4 },
+  { piano: 440.0, vel: 0.58, dur: 1.8 },
+  { piano: 329.63, vel: 0.4, dur: 1.1 },
+  { piano: 392.0, vel: 0.45, dur: 1.2 },
+  { piano: 261.63, vel: 0.36, dur: 1.1 },
+  { bass: 82.41, chord: [164.81, 196.0, 261.63, 293.66], piano: 392.0, vel: 0.6, dur: 1.6 },
+  { piano: 261.63, vel: 0.4, dur: 1.0 },
   { piano: 293.66, vel: 0.46, dur: 1.2 },
-  { piano: 261.63, vel: 0.38, dur: 1.3 },
+  { piano: 392.0, vel: 0.52, dur: 1.4 },
+  { piano: 349.23, vel: 0.55, dur: 1.7 },
+  { piano: 293.66, vel: 0.42, dur: 1.1 },
+  { piano: 329.63, vel: 0.45, dur: 1.2 },
+  { piano: 261.63, vel: 0.38, dur: 1.1 },
 ];
 
-// Track 1: Ultra-soft Starlight Ambient Pad & Distant Piano Echoes (54 BPM)
 const AMBIENT_STEPS: FeltStep[] = [
-  { bass: 87.31, chord: [174.61, 261.63, 329.63, 392.0], piano: 523.25, vel: 0.42, dur: 2.2 },
+  { bass: 87.31, chord: [174.61, 261.63, 329.63, 392.0], piano: 523.25, vel: 0.38, dur: 2.2 },
   {},
-  { piano: 392.0, vel: 0.32, dur: 1.8 },
+  { piano: 392.0, vel: 0.3, dur: 1.8 },
   {},
-  { piano: 440.0, vel: 0.38, dur: 2.1 },
-  {},
-  {},
-  {},
-  { bass: 110.0, chord: [164.81, 220.0, 261.63, 392.0], piano: 329.63, vel: 0.4, dur: 2.2 },
-  {},
-  { piano: 392.0, vel: 0.32, dur: 1.8 },
-  {},
-  { piano: 440.0, vel: 0.36, dur: 2.0 },
+  { piano: 440.0, vel: 0.34, dur: 2.1 },
   {},
   {},
   {},
 ];
 
 const SOFT_STAR_CHIMES = [349.23, 392.0, 440.0, 523.25, 587.33, 698.46, 783.99, 880.0];
+const DEFAULT_SONG_PATH = '/audio/song.mp3';
 
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private compressor: DynamicsCompressorNode | null = null;
   private warmthFilter: BiquadFilterNode | null = null;
   private dryGain: GainNode | null = null;
   private wetGain: GainNode | null = null;
@@ -116,21 +84,39 @@ class SoundEngine {
 
   private customAudioEl: HTMLAudioElement | null = null;
   private customObjectUrl: string | null = null;
-  private hasLocalSlot = false;
+  private hasLocalSlot = true;
   private localSlotChecked = false;
 
   private isPlaying = false;
   private isMuted = false;
   private trackIndex = 0;
-  private sourceMode: AudioEngineState['sourceMode'] = 'builtin';
-  private customTitle = '';
-  private customUrl = '';
+  private sourceMode: AudioEngineState['sourceMode'] = 'local-slot';
+  private customTitle = 'O Karam Khudaya Hai';
+  private customUrl = DEFAULT_SONG_PATH;
 
   private timerId: number | null = null;
   private nextStepTime = 0;
   private currentStep = 0;
 
   private listeners = new Set<Listener>();
+
+  constructor() {
+    if (typeof window !== 'undefined') {
+      this.customAudioEl = new Audio(DEFAULT_SONG_PATH);
+      this.customAudioEl.loop = true;
+      this.customAudioEl.preload = 'auto';
+      this.customAudioEl.volume = 0.78;
+      this.customAudioEl.addEventListener('error', () => {
+        this.hasLocalSlot = false;
+        this.sourceMode = 'builtin';
+        this.customUrl = '';
+        if (this.isPlaying) {
+          this.startScheduler();
+        }
+        this.emit();
+      });
+    }
+  }
 
   public subscribe(listener: Listener): () => void {
     this.listeners.add(listener);
@@ -147,8 +133,8 @@ class SoundEngine {
         isMuted: this.isMuted,
         trackIndex: this.trackIndex,
         sourceMode: 'local-slot',
-        trackTitle: 'Personal Song (/audio/song.mp3)',
-        trackSubtitle: 'Custom audio file active',
+        trackTitle: 'O Karam Khudaya Hai',
+        trackSubtitle: 'Dedicated Song',
         hasLocalSlot: this.hasLocalSlot,
       };
     }
@@ -159,8 +145,8 @@ class SoundEngine {
         isMuted: this.isMuted,
         trackIndex: this.trackIndex,
         sourceMode: 'custom',
-        trackTitle: this.customTitle || 'Custom Soundtrack',
-        trackSubtitle: 'Your uploaded song',
+        trackTitle: this.customTitle || 'Custom Song',
+        trackSubtitle: 'Custom Soundtrack',
         hasLocalSlot: this.hasLocalSlot,
       };
     }
@@ -191,26 +177,35 @@ class SoundEngine {
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
 
-      this.masterGain = this.ctx.createGain();
-      this.masterGain.gain.value = this.isMuted ? 0 : 0.65;
-      this.masterGain.connect(this.ctx.destination);
+      // Gentle master limiter prevents any clipping/distortion ("voice fatna")
+      this.compressor = this.ctx.createDynamicsCompressor();
+      this.compressor.threshold.value = -16;
+      this.compressor.knee.value = 18;
+      this.compressor.ratio.value = 6;
+      this.compressor.attack.value = 0.005;
+      this.compressor.release.value = 0.25;
+      this.compressor.connect(this.ctx.destination);
 
-      // Master warmth roll-off so synth output never sounds metallic or piercing
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.isMuted ? 0 : 0.42;
+      this.masterGain.connect(this.compressor);
+
       this.warmthFilter = this.ctx.createBiquadFilter();
       this.warmthFilter.type = 'lowpass';
-      this.warmthFilter.frequency.value = 1150;
-      this.warmthFilter.Q.value = 0.45;
+      this.warmthFilter.frequency.value = 1050;
+      this.warmthFilter.Q.value = 0.4;
       this.warmthFilter.connect(this.masterGain);
 
       this.dryGain = this.ctx.createGain();
-      this.dryGain.gain.value = 0.58;
+      this.dryGain.gain.value = 0.65;
       this.dryGain.connect(this.warmthFilter);
 
       this.wetGain = this.ctx.createGain();
-      this.wetGain.gain.value = 0.48;
+      this.wetGain.gain.value = 0.28;
 
       this.convolver = this.ctx.createConvolver();
-      this.convolver.buffer = this.createReverbImpulse(this.ctx, 3.2, 2.6);
+      this.convolver.normalize = true;
+      this.convolver.buffer = this.createReverbImpulse(this.ctx, 2.2, 3.0);
       this.convolver.connect(this.wetGain);
       this.wetGain.connect(this.warmthFilter);
     }
@@ -230,9 +225,9 @@ class SoundEngine {
       let prev = 0;
       for (let i = 0; i < length; i += 1) {
         const t = i / length;
-        const white = (Math.random() * 2 - 1) * Math.pow(1 - t, decay);
-        // Gentle 1-pole low-pass inside reverb tail for velvety room warmth
-        prev = prev * 0.65 + white * 0.35;
+        // Normalized low-amplitude impulse avoids reverb overload clipping
+        const white = (Math.random() * 2 - 1) * Math.pow(1 - t, decay) * 0.045;
+        prev = prev * 0.72 + white * 0.28;
         channelData[i] = prev;
       }
     }
@@ -243,30 +238,32 @@ class SoundEngine {
     if (this.localSlotChecked) return this.hasLocalSlot;
     this.localSlotChecked = true;
     try {
-      const res = await fetch('/audio/song.mp3', { method: 'HEAD' });
+      const res = await fetch(DEFAULT_SONG_PATH, { method: 'HEAD' });
       const contentType = res.headers.get('content-type') || '';
       if (res.ok && contentType.startsWith('audio/')) {
         this.hasLocalSlot = true;
-        if (!this.customUrl) {
+        if (!this.customUrl || this.sourceMode === 'local-slot') {
           this.sourceMode = 'local-slot';
-          this.customUrl = '/audio/song.mp3';
-          this.customTitle = 'Personal Song';
+          this.customUrl = DEFAULT_SONG_PATH;
+          this.customTitle = 'O Karam Khudaya Hai';
           this.emit();
         }
         return true;
       }
+      this.hasLocalSlot = false;
+      if (this.sourceMode === 'local-slot') {
+        this.sourceMode = 'builtin';
+        this.customUrl = '';
+        this.emit();
+      }
     } catch {
-      // Clean fallback to built-in soundtrack
+      this.hasLocalSlot = false;
     }
-    return false;
+    return this.hasLocalSlot;
   }
 
   public async startMusic(): Promise<void> {
     this.ensureContext();
-    if (!this.localSlotChecked) {
-      await this.detectLocalSlot();
-    }
-
     if (this.sourceMode !== 'builtin' && this.customUrl) {
       await this.playCustomElement(this.customUrl);
       return;
@@ -299,7 +296,7 @@ class SoundEngine {
     this.isMuted = !this.isMuted;
     const ctx = this.ctx;
     if (ctx && this.masterGain) {
-      this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : 0.65, ctx.currentTime, 0.06);
+      this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : 0.42, ctx.currentTime, 0.06);
     }
     if (this.customAudioEl) {
       this.customAudioEl.muted = this.isMuted;
@@ -308,13 +305,42 @@ class SoundEngine {
   }
 
   public nextTrack(): void {
-    this.stopCustomElement();
-    this.sourceMode = 'builtin';
-    this.trackIndex = (this.trackIndex + 1) % BUILTIN_TRACKS.length;
+    if (this.sourceMode === 'local-slot') {
+      this.stopCustomElement();
+      this.sourceMode = 'builtin';
+      this.trackIndex = 0;
+    } else if (this.sourceMode === 'builtin' && this.trackIndex < BUILTIN_TRACKS.length - 1) {
+      this.trackIndex += 1;
+    } else if (this.hasLocalSlot) {
+      this.stopScheduler();
+      this.sourceMode = 'local-slot';
+      this.customUrl = DEFAULT_SONG_PATH;
+      this.customTitle = 'O Karam Khudaya Hai';
+      if (this.isPlaying) {
+        void this.playCustomElement(DEFAULT_SONG_PATH);
+      }
+      this.emit();
+      return;
+    } else {
+      this.trackIndex = (this.trackIndex + 1) % BUILTIN_TRACKS.length;
+    }
+
     this.currentStep = 0;
     if (this.isPlaying) {
       this.stopScheduler();
       this.startScheduler();
+    }
+    this.emit();
+  }
+
+  public selectDefaultSong(): void {
+    if (!this.hasLocalSlot) return;
+    this.stopScheduler();
+    this.sourceMode = 'local-slot';
+    this.customUrl = DEFAULT_SONG_PATH;
+    this.customTitle = 'O Karam Khudaya Hai';
+    if (this.isPlaying) {
+      void this.playCustomElement(DEFAULT_SONG_PATH);
     }
     this.emit();
   }
@@ -346,12 +372,16 @@ class SoundEngine {
 
   public async setCustomUrl(url: string, label?: string): Promise<void> {
     if (!url.trim()) {
-      this.sourceMode = 'builtin';
-      this.customUrl = '';
-      this.customTitle = '';
-      this.stopCustomElement();
-      if (this.isPlaying) this.startScheduler();
-      this.emit();
+      if (this.hasLocalSlot) {
+        this.selectDefaultSong();
+      } else {
+        this.sourceMode = 'builtin';
+        this.customUrl = '';
+        this.customTitle = '';
+        this.stopCustomElement();
+        if (this.isPlaying) this.startScheduler();
+        this.emit();
+      }
       return;
     }
     this.customUrl = url.trim();
@@ -387,7 +417,7 @@ class SoundEngine {
       this.customAudioEl.src = url;
     }
     this.customAudioEl.muted = this.isMuted;
-    this.customAudioEl.volume = 0.72;
+    this.customAudioEl.volume = 0.78;
     try {
       await this.customAudioEl.play();
       this.isPlaying = true;
@@ -447,7 +477,7 @@ class SoundEngine {
       this.playVelvetRhodesPad(step.chord, t, 3.8);
     }
     if (step.piano) {
-      const peak = (step.vel ?? 0.55) * 0.17;
+      const peak = (step.vel ?? 0.5) * 0.14;
       this.playSoftFeltPiano(step.piano, t, step.dur ?? 1.4, peak);
     }
   }
@@ -463,13 +493,12 @@ class SoundEngine {
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(760, time);
-    filter.frequency.exponentialRampToValueAtTime(260, time + dur);
+    filter.frequency.setValueAtTime(720, time);
+    filter.frequency.exponentialRampToValueAtTime(240, time + dur);
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, time);
-    // Soft felt-hammer attack (26ms) removes clicky/synthy edges
-    env.gain.linearRampToValueAtTime(peakGain, time + 0.026);
+    env.gain.linearRampToValueAtTime(peakGain, time + 0.028);
     env.gain.exponentialRampToValueAtTime(0.0008, time + dur);
 
     const fundamental = ctx.createOscillator();
@@ -480,7 +509,7 @@ class SoundEngine {
     warmOver.type = 'triangle';
     warmOver.frequency.setValueAtTime(freq * 2, time);
     const overGain = ctx.createGain();
-    overGain.gain.value = 0.12;
+    overGain.gain.value = 0.09;
 
     fundamental.connect(filter);
     warmOver.connect(overGain);
@@ -503,7 +532,7 @@ class SoundEngine {
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, time);
-    env.gain.linearRampToValueAtTime(0.14, time + 0.12);
+    env.gain.linearRampToValueAtTime(0.11, time + 0.12);
     env.gain.exponentialRampToValueAtTime(0.0008, time + dur);
 
     osc.connect(env);
@@ -518,22 +547,21 @@ class SoundEngine {
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(420, time);
+    filter.frequency.setValueAtTime(380, time);
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.0001, time);
-    env.gain.linearRampToValueAtTime(0.075, time + 1.1);
+    env.gain.linearRampToValueAtTime(0.055, time + 1.1);
     env.gain.exponentialRampToValueAtTime(0.0008, time + dur);
 
     filter.connect(env);
     this.routeVoice(env);
 
-    // Pure sine & gentle triangle layering (zero harsh sawtooth buzz)
     freqs.forEach((f) => {
       const osc = ctx.createOscillator();
       osc.type = 'sine';
       osc.frequency.setValueAtTime(f, time);
-      osc.detune.setValueAtTime((Math.random() - 0.5) * 6, time);
+      osc.detune.setValueAtTime((Math.random() - 0.5) * 5, time);
 
       const perVoice = ctx.createGain();
       perVoice.gain.value = 1 / freqs.length;
@@ -545,13 +573,13 @@ class SoundEngine {
     });
   }
 
-  // Soft tactile SFX
+  // Clean non-clipping tactile SFX
   public playSealBreak(): void {
     const ctx = this.ensureContext();
     if (!ctx || this.isMuted) return;
     const now = ctx.currentTime;
     [261.63, 329.63, 392.0, 523.25].forEach((freq, idx) => {
-      this.playSoftFeltPiano(freq, now + idx * 0.07, 1.8, 0.075);
+      this.playSoftFeltPiano(freq, now + idx * 0.07, 1.5, 0.055);
     });
   }
 
@@ -559,7 +587,7 @@ class SoundEngine {
     const ctx = this.ensureContext();
     if (!ctx || this.isMuted) return;
     const note = SOFT_STAR_CHIMES[stepIdx % SOFT_STAR_CHIMES.length];
-    this.playSoftFeltPiano(note, ctx.currentTime, 1.2, 0.09);
+    this.playSoftFeltPiano(note, ctx.currentTime, 1.1, 0.07);
   }
 
   public playConstellationComplete(): void {
@@ -567,7 +595,7 @@ class SoundEngine {
     if (!ctx || this.isMuted) return;
     const now = ctx.currentTime;
     [349.23, 440.0, 523.25, 698.46].forEach((f, i) => {
-      this.playSoftFeltPiano(f, now + i * 0.09, 2.0, 0.09);
+      this.playSoftFeltPiano(f, now + i * 0.09, 1.8, 0.065);
     });
   }
 
@@ -575,8 +603,8 @@ class SoundEngine {
     const ctx = this.ensureContext();
     if (!ctx || this.isMuted) return;
     const now = ctx.currentTime;
-    this.playSoftFeltPiano(392.0, now, 1.3, 0.07);
-    this.playSoftFeltPiano(587.33, now + 0.12, 1.6, 0.06);
+    this.playSoftFeltPiano(392.0, now, 1.2, 0.055);
+    this.playSoftFeltPiano(587.33, now + 0.12, 1.5, 0.05);
   }
 
   public playFireworkBurst(): void {
@@ -586,40 +614,17 @@ class SoundEngine {
 
     const thump = ctx.createOscillator();
     thump.type = 'sine';
-    thump.frequency.setValueAtTime(98, now);
-    thump.frequency.exponentialRampToValueAtTime(32, now + 0.24);
+    thump.frequency.setValueAtTime(92, now);
+    thump.frequency.exponentialRampToValueAtTime(34, now + 0.22);
 
     const thumpGain = ctx.createGain();
-    thumpGain.gain.setValueAtTime(0.11, now);
-    thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+    thumpGain.gain.setValueAtTime(0.08, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
 
     thump.connect(thumpGain);
     if (this.dryGain) thumpGain.connect(this.dryGain);
     thump.start(now);
-    thump.stop(now + 0.28);
-
-    const len = Math.floor(ctx.sampleRate * 0.4);
-    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < len; i += 1) {
-      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.4);
-    }
-
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-
-    const band = ctx.createBiquadFilter();
-    band.type = 'bandpass';
-    band.frequency.value = 1800;
-    band.Q.value = 0.7;
-
-    const nGain = ctx.createGain();
-    nGain.gain.value = 0.09;
-
-    noise.connect(band);
-    band.connect(nGain);
-    this.routeVoice(nGain);
-    noise.start(now + 0.02);
+    thump.stop(now + 0.26);
   }
 }
 

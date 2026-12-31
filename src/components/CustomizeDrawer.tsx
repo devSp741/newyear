@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
+  AlertCircle,
   Check,
   Copy,
   Eye,
@@ -23,7 +24,7 @@ import {
 import {
   PRESET_CONFIGS,
   PRESET_LABELS,
-  buildShareUrl,
+  buildShareUrlWithReport,
 } from '../data/presets';
 import type {
   ConstellationShape,
@@ -63,6 +64,11 @@ export function CustomizeDrawer({
     return unsub;
   }, []);
 
+  const shareReport = useMemo(
+    () => buildShareUrlWithReport(config, true),
+    [config]
+  );
+
   if (!isOpen) return null;
 
   const handlePresetSwitch = (preset: PresetMode) => {
@@ -75,7 +81,7 @@ export function CustomizeDrawer({
   };
 
   const handleCopyShareLink = async () => {
-    const shareUrl = buildShareUrl(config, true);
+    const shareUrl = shareReport.url;
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
@@ -86,7 +92,7 @@ export function CustomizeDrawer({
   };
 
   const handleWhatsAppShare = () => {
-    const shareUrl = buildShareUrl(config, true);
+    const shareUrl = shareReport.url;
     const msg = `Happy New Year ${config.targetYear}, ${config.recipientName}! ${config.senderName} ne aapke liye ek khaas New Year keepsake bheja hai:\n${shareUrl}`;
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
   };
@@ -94,6 +100,11 @@ export function CustomizeDrawer({
   const handleAudioFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    onChange({
+      ...config,
+      customAudioUrl: 'blob:local',
+      customAudioLabel: file.name.replace(/\.[^/.]+$/, ''),
+    });
     void soundEngine.setCustomFile(file);
   };
 
@@ -320,8 +331,42 @@ export function CustomizeDrawer({
                   </span>
                 </div>
 
-                {/* Built-in Soundtracks */}
+                {/* Default & Built-in Soundtracks */}
                 <div className="mt-3 space-y-2">
+                  {audioState.hasLocalSlot && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChange({
+                          ...config,
+                          customAudioUrl: undefined,
+                          customAudioLabel: undefined,
+                        });
+                        soundEngine.selectDefaultSong();
+                        if (!audioState.isPlaying) {
+                          void soundEngine.startMusic();
+                        }
+                      }}
+                      className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                        audioState.sourceMode === 'local-slot'
+                          ? 'border-[#6B213A] bg-white shadow-xs'
+                          : 'border-[#C88A6B]/20 bg-white/60 hover:bg-white'
+                      }`}
+                    >
+                      <div>
+                        <p className="text-xs font-semibold text-[#32121D]">
+                          O Karam Khudaya Hai
+                        </p>
+                        <p className="text-[11px] text-[#7A5A58]">
+                          Included MP3 · Plays automatically for recipient
+                        </p>
+                      </div>
+                      {audioState.sourceMode === 'local-slot' && (
+                        <Check className="h-4 w-4 text-[#6B213A]" />
+                      )}
+                    </button>
+                  )}
+
                   {BUILTIN_TRACKS.map((tr) => {
                     const selected =
                       audioState.sourceMode === 'builtin' &&
@@ -331,6 +376,11 @@ export function CustomizeDrawer({
                         key={tr.id}
                         type="button"
                         onClick={() => {
+                          onChange({
+                            ...config,
+                            customAudioUrl: undefined,
+                            customAudioLabel: undefined,
+                          });
                           soundEngine.selectBuiltinTrack(tr.id);
                           if (!audioState.isPlaying) {
                             void soundEngine.startMusic();
@@ -618,6 +668,28 @@ export function CustomizeDrawer({
 
         {/* Sticky Footer Share Bar */}
         <div className="border-t border-[#C88A6B]/22 bg-[#FFFDFB] px-5 py-4 sm:px-6">
+          {(shareReport.skippedPhotosCount > 0 || shareReport.skippedLocalAudio) && (
+            <div className="mb-3 flex items-start gap-2 rounded-xl border border-amber-300/70 bg-amber-50 px-3 py-2 text-[11px] leading-snug text-amber-900">
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
+              <span>
+                {shareReport.skippedPhotosCount > 0
+                  ? `${shareReport.embeddedPhotosCount} uploaded photo(s) link me include ho gayi hain; URL size limit ki wajah se ${shareReport.skippedPhotosCount} extra local photo ke liye https:// image link paste karein.`
+                  : 'Local uploaded audio file URL me nahi ja sakti; default O Karam Khudaya Hai song ya https:// audio URL use karein.'}
+              </span>
+            </div>
+          )}
+
+          {shareReport.embeddedPhotosCount > 0 &&
+            shareReport.skippedPhotosCount === 0 &&
+            !shareReport.skippedLocalAudio && (
+              <div className="mb-3 flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
+                <Check className="h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {shareReport.embeddedPhotosCount} photo(s) + O Karam Khudaya Hai song share link me ready hai.
+                </span>
+              </div>
+            )}
+
           <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"

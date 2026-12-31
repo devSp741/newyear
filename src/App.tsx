@@ -17,10 +17,10 @@ import { MemoryGallery } from './components/MemoryGallery';
 import { MusicPlayerPill } from './components/MusicPlayerPill';
 import { SkyLanterns } from './components/SkyLanterns';
 import { ToastLetter } from './components/ToastLetter';
-import { buildShareUrl, hydrateWishFromUrl } from './data/presets';
+import { buildShareUrlWithReport, hydrateWishFromUrl } from './data/presets';
 import type { LanternWish, MemoryChapter, WishConfig } from './types/wish';
 
-const STORAGE_DRAFT_KEY = 'newyear_2027_keepsake_draft_v3';
+const STORAGE_DRAFT_KEY = 'newyear_2027_keepsake_draft_v4';
 
 export function App() {
   const initialHydration = useMemo(() => hydrateWishFromUrl(), []);
@@ -66,6 +66,9 @@ export function App() {
     try {
       const serializable = {
         ...config,
+        customAudioUrl: config.customAudioUrl?.startsWith('blob:')
+          ? undefined
+          : config.customAudioUrl,
         memories: config.memories.map((m) => ({
           ...m,
           imageUrl: m.imageUrl?.startsWith('blob:') ? undefined : m.imageUrl,
@@ -79,7 +82,7 @@ export function App() {
 
   useEffect(() => {
     void soundEngine.detectLocalSlot();
-    if (config.customAudioUrl) {
+    if (config.customAudioUrl && /^https?:\/\//i.test(config.customAudioUrl)) {
       void soundEngine.setCustomUrl(config.customAudioUrl, config.customAudioLabel);
     }
   }, [config.customAudioUrl, config.customAudioLabel]);
@@ -153,9 +156,12 @@ export function App() {
   };
 
   const handleQuickShare = async () => {
-    const url = buildShareUrl(config, true);
+    const report = buildShareUrlWithReport(config, true);
+    if (report.skippedPhotosCount > 0 || report.skippedLocalAudio) {
+      setDrawerOpen(true);
+    }
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(report.url);
       setCopiedQuick(true);
       window.setTimeout(() => setCopiedQuick(false), 2200);
     } catch {
