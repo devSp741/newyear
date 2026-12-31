@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, Clock, Sparkles } from 'lucide-react';
+import { ArrowDown, Clock, Heart, PartyPopper, Sparkles } from 'lucide-react';
 import type { WishConfig } from '../types/wish';
 
 interface CountdownHeroProps {
   config: WishConfig;
   midnightMode: boolean;
   onToggleMidnight: () => void;
+  onSpawnFireworkAt: (x: number, y: number) => void;
 }
 
 interface TimeRemaining {
@@ -37,6 +38,7 @@ export function CountdownHero({
   config,
   midnightMode,
   onToggleMidnight,
+  onSpawnFireworkAt,
 }: CountdownHeroProps) {
   const [time, setTime] = useState<TimeRemaining>(() => getTimeRemaining(config.targetYear));
 
@@ -54,22 +56,34 @@ export function CountdownHero({
     el?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const handleSkyTap = (e: React.MouseEvent<HTMLElement>) => {
+    if ((e.target as HTMLElement).closest('button')) return;
+    onSpawnFireworkAt(e.clientX, e.clientY);
+  };
+
   return (
-    <section className="relative z-10 flex min-h-[92vh] flex-col items-center justify-center px-5 pb-16 pt-24 sm:px-8 sm:pt-28">
+    <section
+      onClick={handleSkyTap}
+      className="relative z-10 flex min-h-[88vh] cursor-pointer flex-col items-center justify-center px-5 pb-14 pt-24 sm:px-8 sm:pt-28"
+    >
       <div className="mx-auto w-full max-w-3xl text-center">
-        {/* Eyebrow Pill */}
+        {/* Eyebrow */}
         <div
           className={`inline-flex items-center gap-2 rounded-full border px-4 py-1.5 text-[11px] font-semibold tracking-[0.22em] uppercase transition-colors duration-500 ${
             showCelebration
-              ? 'border-[#E6C28B]/35 bg-[#1B101D]/75 text-[#E6C28B]'
+              ? 'border-[#E6C28B]/30 bg-white/[0.04] text-[#E6C28B]'
               : 'border-[#C88A6B]/30 bg-[#FFFDFB]/90 text-[#6B213A]'
           }`}
         >
-          <Sparkles className="h-3.5 w-3.5" />
+          {showCelebration ? (
+            <PartyPopper className="h-3.5 w-3.5 text-[#E6C28B]" />
+          ) : (
+            <Sparkles className="h-3.5 w-3.5 text-[#C88A6B]" />
+          )}
           <span>{config.eyebrow}</span>
         </div>
 
-        {/* Main Display Headline */}
+        {/* Display Headline */}
         <h2
           className={`mt-7 font-serif text-4xl leading-[1.12] font-medium tracking-tight transition-colors duration-500 sm:text-6xl ${
             showCelebration ? 'text-[#FFF6EE]' : 'text-[#32121D]'
@@ -85,50 +99,54 @@ export function CountdownHero({
           )}
         </h2>
 
-        <p
-          className={`mx-auto mt-5 max-w-xl text-sm leading-relaxed transition-colors duration-500 sm:text-base ${
-            showCelebration ? 'text-[#E5D5CE]/85' : 'text-[#6A4A48]'
-          }`}
-        >
-          {showCelebration
-            ? `Midnight has arrived — may ${config.targetYear} unfold with quiet joy, brave beginnings, and everything your heart hoped for.`
-            : config.subheadline}
-        </p>
-
-        {/* Editorial Countdown / Midnight Plaque */}
+        {/* Bespoke Floating Celebration Numerals / Letterpress Countdown Strip */}
         <div className="mt-10 sm:mt-12">
           {showCelebration ? (
-            <div className="mx-auto max-w-md rounded-3xl border border-[#E6C28B]/30 bg-[#1B1120]/80 px-8 py-8 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.65)] backdrop-blur-sm">
-              <p className="text-[11px] font-semibold tracking-[0.26em] text-[#E6C28B] uppercase">
-                Welcome to January 1
-              </p>
-              <p className="mt-2 font-display text-6xl italic tracking-tight text-[#FFFDFB] sm:text-7xl">
+            <div className="mx-auto flex max-w-lg flex-col items-center">
+              {/* Hairline Crest */}
+              <div className="flex w-full max-w-xs items-center justify-center gap-4">
+                <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#E6C28B]/55" />
+                <Sparkles className="h-4 w-4 text-[#E6C28B]" />
+                <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#E6C28B]/55" />
+              </div>
+
+              <p
+                className="mt-3 font-display text-7xl italic leading-none tracking-tight text-[#FFF8F0] sm:text-9xl"
+                style={{ textShadow: '0 8px 40px rgba(230, 194, 139, 0.22)' }}
+              >
                 {config.targetYear}
               </p>
-              <p className="mt-3 text-xs tracking-wide text-[#DFCFC9]/80">
-                Toast raised by {config.senderName} for {config.recipientName}
-              </p>
+
+              {/* Editorial Sender-to-Recipient Signature */}
+              <div className="mt-5 inline-flex items-center gap-2.5 rounded-full border border-[#E6C28B]/25 bg-white/[0.04] px-5 py-1.5 text-xs tracking-wide text-[#F3E2D4]">
+                <span className="font-medium text-[#E6C28B]">{config.senderName}</span>
+                <Heart className="h-3.5 w-3.5 text-[#E87A9E]" fill="currentColor" />
+                <span className="font-medium text-[#FFF6EE]">{config.recipientName}</span>
+              </div>
             </div>
           ) : (
-            <div className="mx-auto grid max-w-xl grid-cols-4 gap-2.5 sm:gap-4">
-              {[
-                { label: 'Days', value: pad(time.days) },
-                { label: 'Hours', value: pad(time.hours) },
-                { label: 'Minutes', value: pad(time.minutes) },
-                { label: 'Seconds', value: pad(time.seconds) },
-              ].map((unit) => (
-                <div
-                  key={unit.label}
-                  className="rounded-2xl border border-[#C88A6B]/28 bg-[#FFFDFB]/92 px-2 py-4 shadow-[0_14px_34px_-18px_rgba(94,23,46,0.14)] sm:rounded-3xl sm:px-4 sm:py-6"
-                >
-                  <div className="tabular-nums-clean font-display text-3xl text-[#32121D] sm:text-5xl">
-                    {unit.value}
+            <div className="mx-auto max-w-xl">
+              {/* Single Letterpress Stationery Plaque (not 4 generic SaaS cards) */}
+              <div className="grid grid-cols-4 divide-x divide-[#C88A6B]/20 rounded-2xl border border-[#C88A6B]/28 bg-[#FFFDFB]/92 py-5 shadow-[0_18px_45px_-22px_rgba(94,23,46,0.16)] sm:py-7">
+                {[
+                  { label: 'Days', value: pad(time.days) },
+                  { label: 'Hours', value: pad(time.hours) },
+                  { label: 'Mins', value: pad(time.minutes) },
+                  { label: 'Secs', value: pad(time.seconds) },
+                ].map((unit) => (
+                  <div key={unit.label} className="px-2 sm:px-5">
+                    <div className="tabular-nums-clean font-display text-3xl text-[#32121D] sm:text-5xl">
+                      {unit.value}
+                    </div>
+                    <div className="mt-1 text-[10px] font-semibold tracking-[0.2em] text-[#8E625D] uppercase sm:text-[11px]">
+                      {unit.label}
+                    </div>
                   </div>
-                  <div className="mt-1.5 text-[10px] font-semibold tracking-[0.2em] text-[#8E625D] uppercase sm:text-[11px]">
-                    {unit.label}
-                  </div>
-                </div>
-              ))}
+                ))}
+              </div>
+              <p className="mx-auto mt-5 max-w-md text-sm leading-relaxed text-[#6A4A48]">
+                {config.subheadline}
+              </p>
             </div>
           )}
         </div>
@@ -141,19 +159,19 @@ export function CountdownHero({
               onClick={onToggleMidnight}
               className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-medium tracking-wide transition-all ${
                 showCelebration
-                  ? 'border-[#E6C28B]/40 bg-[#E6C28B]/15 text-[#F9E3C6] hover:bg-[#E6C28B]/25'
-                  : 'border-[#C88A6B]/35 bg-[#FFFDFB] text-[#6B213A] shadow-sm hover:border-[#6B213A]/40 hover:bg-[#FAF2EC]'
+                  ? 'border-[#E6C28B]/35 bg-white/[0.05] text-[#F9E3C6] hover:bg-white/[0.1]'
+                  : 'border-[#C88A6B]/35 bg-[#FFFDFB] text-[#6B213A] shadow-xs hover:border-[#6B213A]/40 hover:bg-[#FAF2EC]'
               }`}
             >
               {showCelebration ? (
                 <>
-                  <Clock className="h-3.5 w-3.5" />
-                  <span>Back to Live Countdown</span>
+                  <Clock className="h-3.5 w-3.5 text-[#E6C28B]" />
+                  <span>Live Countdown</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="h-3.5 w-3.5 text-[#C88A6B]" />
-                  <span>Preview Midnight Moment</span>
+                  <span>Midnight Preview</span>
                 </>
               )}
             </button>
@@ -165,15 +183,23 @@ export function CountdownHero({
             className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-medium tracking-wide transition-all ${
               showCelebration
                 ? 'bg-[#FFFDFB] text-[#32121D] hover:bg-[#F5E5DC]'
-                : 'bg-[#6B213A] text-[#FFFDFB] shadow-sm hover:bg-[#52162A]'
+                : 'bg-[#6B213A] text-[#FFFDFB] shadow-xs hover:bg-[#52162A]'
             }`}
           >
-            <span>Begin the Journey</span>
-            <ChevronDown className="h-3.5 w-3.5" />
+            <span>Scroll Down</span>
+            <ArrowDown className="h-3.5 w-3.5" />
           </button>
         </div>
+
+        <p
+          className={`mt-5 inline-flex items-center gap-1.5 text-[11px] tracking-wide ${
+            showCelebration ? 'text-[#E6C28B]/75' : 'text-[#8E625D]/80'
+          }`}
+        >
+          <Sparkles className="h-3 w-3" />
+          <span>Tap the open sky for fireworks</span>
+        </p>
       </div>
     </section>
   );
 }
-

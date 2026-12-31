@@ -20,7 +20,6 @@ export function SkyLanterns({
   const [selectedId, setSelectedId] = useState<string | null>(lanterns[0]?.id ?? null);
   const [showComposer, setShowComposer] = useState(false);
   const [newTitle, setNewTitle] = useState('');
-  const [newDetail, setNewDetail] = useState('');
 
   useEffect(() => {
     if (lanterns.length === 0) return;
@@ -48,39 +47,35 @@ export function SkyLanterns({
     const item: LanternWish = {
       id: `custom-${Date.now()}`,
       title: newTitle.trim(),
-      detail:
-        newDetail.trim() ||
-        `A quiet promise sent upward into the ${targetYear} night sky.`,
+      detail: `Released for ${targetYear}.`,
     };
     onAddLantern(item);
     soundEngine.playLanternLaunch();
     setLitIds((prev) => new Set(prev).add(item.id));
     setSelectedId(item.id);
     setNewTitle('');
-    setNewDetail('');
     setShowComposer(false);
   };
 
   const activeWish = lanterns.find((l) => l.id === selectedId) ?? lanterns[0];
 
   return (
-    <section className="relative z-10 mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
-      {/* Header */}
-      <div className="mx-auto max-w-xl text-center">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#E6C28B]/30 bg-white/5 px-4 py-1.5 text-[11px] font-semibold tracking-[0.22em] text-[#E6C28B] uppercase">
+    <section className="relative z-10 mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
+      <div className="mx-auto max-w-lg text-center">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[#E6C28B]/30 bg-white/[0.04] px-4 py-1.5 text-[11px] font-semibold tracking-[0.22em] text-[#E6C28B] uppercase">
           <Flame className="h-3.5 w-3.5" />
           <span>Lanterns for {targetYear}</span>
         </div>
         <h3 className="mt-4 font-serif text-3xl font-medium tracking-tight text-[#FFF6EE] sm:text-5xl">
-          Tap a lantern to light &amp; release a wish
+          Tap a lantern to light it
         </h3>
-        <p className="mt-3 text-sm leading-relaxed text-[#DFCFC9]/75">
-          {litIds.size} of {lanterns.length} lanterns glowing in the midnight sky
+        <p className="mt-2 text-xs text-[#DFCFC9]/70">
+          {litIds.size} of {lanterns.length} glowing
         </p>
       </div>
 
-      {/* Floating Lantern Row */}
-      <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+      {/* Open-Sky Floating Lanterns (No Generic Grid Boxes!) */}
+      <div className="mt-12 flex flex-wrap items-start justify-center gap-x-6 gap-y-10 sm:gap-x-10">
         {lanterns.map((wish, idx) => {
           const isLit = litIds.has(wish.id);
           const isSelected = selectedId === wish.id;
@@ -90,68 +85,65 @@ export function SkyLanterns({
               type="button"
               onClick={() => handleLightLantern(wish)}
               style={{ animationDelay: `${idx * -1.1}s` }}
-              className={`animate-float-lantern group relative flex flex-col items-center rounded-3xl border px-3 py-5 text-center transition-all duration-500 ${
-                isSelected
-                  ? 'border-[#E6C28B]/55 bg-[#2A1727]/85 shadow-[0_18px_50px_-14px_rgba(230,194,139,0.28)]'
-                  : isLit
-                    ? 'border-[#E6C28B]/30 bg-white/[0.06] hover:border-[#E6C28B]/45'
-                    : 'border-white/10 bg-white/[0.03] hover:border-white/25 hover:bg-white/[0.05]'
+              className={`animate-float-lantern group relative flex w-32 flex-col items-center px-2 py-2 text-center transition-transform duration-500 hover:-translate-y-1.5 focus:outline-none sm:w-36 ${
+                idx % 2 === 1 ? 'sm:mt-6' : ''
               }`}
             >
-              {/* Tactile SVG Paper Lantern Illustration */}
               <div className="relative flex h-24 w-20 items-center justify-center">
                 {isLit && (
-                  <div className="absolute inset-1 rounded-full bg-[#E69D5C]/30 blur-xl transition-opacity duration-500" />
+                  <div
+                    className={`absolute -inset-2 rounded-full blur-2xl transition-opacity duration-700 ${
+                      isSelected ? 'bg-[#F4A261]/45' : 'bg-[#E69D5C]/28'
+                    }`}
+                  />
                 )}
                 <svg viewBox="0 0 80 100" className="relative h-24 w-20 overflow-visible">
                   <defs>
                     <linearGradient id={`lantern-${wish.id}`} x1="0" y1="0" x2="0" y2="1">
-                      <stop
-                        offset="0%"
-                        stopColor={isLit ? '#F4A261' : '#4C3649'}
-                      />
-                      <stop
-                        offset="55%"
-                        stopColor={isLit ? '#FFD28E' : '#322233'}
-                      />
-                      <stop
-                        offset="100%"
-                        stopColor={isLit ? '#FFF4D4' : '#241724'}
-                      />
+                      <stop offset="0%" stopColor={isLit ? '#E98A4D' : '#3E2B3D'} />
+                      <stop offset="55%" stopColor={isLit ? '#FFD28E' : '#2A1D2B'} />
+                      <stop offset="100%" stopColor={isLit ? '#FFF5D9' : '#1E1420'} />
                     </linearGradient>
                   </defs>
-                  {/* Lantern Body */}
                   <path
                     d="M18 18 C22 6, 58 6, 62 18 L68 58 C65 76, 54 84, 40 84 C26 84, 15 76, 12 58 Z"
                     fill={`url(#lantern-${wish.id})`}
-                    stroke={isLit ? '#FBE3B5' : 'rgba(255,255,255,0.22)'}
-                    strokeWidth={1.3}
+                    stroke={
+                      isSelected
+                        ? '#FFE7BC'
+                        : isLit
+                          ? '#FBE3B5'
+                          : 'rgba(255,255,255,0.2)'
+                    }
+                    strokeWidth={isSelected ? 1.8 : 1.2}
                   />
-                  {/* Paper ribs */}
                   <path
                     d="M28 11 C25 36, 25 62, 30 83 M52 11 C55 36, 55 62, 50 83"
                     fill="none"
-                    stroke={isLit ? 'rgba(130,52,20,0.28)' : 'rgba(255,255,255,0.1)'}
+                    stroke={isLit ? 'rgba(130,52,20,0.28)' : 'rgba(255,255,255,0.09)'}
                     strokeWidth={1}
                   />
-                  {/* Inner flame ember */}
                   <ellipse
                     cx="40"
                     cy="76"
-                    rx={isLit ? 5 : 2.5}
-                    ry={isLit ? 7 : 3}
-                    fill={isLit ? '#FFF8DF' : '#73576D'}
-                    opacity={isLit ? 0.95 : 0.45}
+                    rx={isLit ? 5.5 : 2.5}
+                    ry={isLit ? 7.5 : 3}
+                    fill={isLit ? '#FFF9E2' : '#73576D'}
+                    opacity={isLit ? 0.96 : 0.4}
                   />
                 </svg>
               </div>
 
-              <span className="mt-2 line-clamp-2 font-serif text-base font-medium text-[#FFF6EE]">
+              <span
+                className={`mt-2.5 line-clamp-2 font-serif text-base font-medium transition-colors ${
+                  isSelected ? 'text-[#FFE7BC]' : 'text-[#FFF6EE]'
+                }`}
+              >
                 {wish.title}
               </span>
               <span
-                className={`mt-2 inline-flex items-center gap-1 text-[10px] font-semibold tracking-[0.16em] uppercase ${
-                  isLit ? 'text-[#E6C28B]' : 'text-[#DFCFC9]/55'
+                className={`mt-1 inline-flex items-center gap-1 text-[10px] font-semibold tracking-[0.16em] uppercase ${
+                  isLit ? 'text-[#E6C28B]' : 'text-[#DFCFC9]/50'
                 }`}
               >
                 {isLit ? (
@@ -162,7 +154,7 @@ export function SkyLanterns({
                 ) : (
                   <>
                     <Sparkles className="h-3 w-3" />
-                    <span>Tap to Light</span>
+                    <span>Tap</span>
                   </>
                 )}
               </span>
@@ -171,77 +163,52 @@ export function SkyLanterns({
         })}
       </div>
 
-      {/* Expanded Wish Reading Plaque */}
+      {/* Delicate Floating Wish Line (No heavy box) */}
       {activeWish && (
-        <div className="mx-auto mt-8 max-w-2xl rounded-3xl border border-[#E6C28B]/28 bg-[#19101E]/88 px-6 py-6 text-center shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)] backdrop-blur-sm sm:px-9 sm:py-7">
-          <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.22em] text-[#E6C28B] uppercase">
-            <Flame className="h-3.5 w-3.5" />
-            <span>Illuminated Wish</span>
-          </div>
-          <h4 className="mt-2 font-serif text-2xl font-medium text-[#FFF6EE] sm:text-3xl">
+        <div className="mx-auto mt-10 max-w-xl text-center">
+          <div className="mx-auto mb-3 h-px w-24 bg-gradient-to-r from-transparent via-[#E6C28B]/45 to-transparent" />
+          <p className="font-serif text-2xl italic text-[#FFE7BC]">
             {activeWish.title}
-          </h4>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#E5D5CE]/85 sm:text-base">
-            {activeWish.detail}
           </p>
+          <p className="mt-1 text-sm text-[#E5D5CE]/80">{activeWish.detail}</p>
         </div>
       )}
 
-      {/* Release Your Own Lantern Inline Composer */}
+      {/* Release Live Wish Bar */}
       <div className="mt-8 text-center">
         {!showComposer ? (
           <button
             type="button"
             onClick={() => setShowComposer(true)}
-            className="inline-flex items-center gap-2 rounded-full border border-[#E6C28B]/35 bg-white/[0.06] px-5 py-2.5 text-xs font-medium tracking-wide text-[#F9E3C6] transition-all hover:bg-[#E6C28B]/15"
+            className="inline-flex items-center gap-2 rounded-full border border-[#E6C28B]/35 bg-white/[0.04] px-5 py-2.5 text-xs font-medium tracking-wide text-[#F9E3C6] transition-all hover:bg-[#E6C28B]/15"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Release Your Own {targetYear} Lantern</span>
+            <span>Add a {targetYear} Lantern</span>
           </button>
         ) : (
           <form
             onSubmit={handleCreateLantern}
-            className="mx-auto max-w-md rounded-3xl border border-[#E6C28B]/30 bg-[#1B1120]/90 p-5 text-left backdrop-blur-sm"
+            className="mx-auto flex max-w-md items-center gap-2 rounded-full border border-[#E6C28B]/35 bg-[#1B1120]/90 p-1.5 pl-4 backdrop-blur-sm"
           >
-            <p className="text-xs font-semibold tracking-[0.18em] text-[#E6C28B] uppercase">
-              Add a New Lantern Wish
-            </p>
             <input
               type="text"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="Wish title (e.g. Learn piano together)"
-              maxLength={60}
-              className="mt-3 w-full rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-[#FFF6EE] placeholder:text-white/35 focus:border-[#E6C28B]/60 focus:outline-none"
+              placeholder="Write your 2027 wish..."
+              maxLength={50}
+              autoFocus
+              className="min-w-0 flex-1 bg-transparent text-sm text-[#FFF6EE] placeholder:text-white/40 focus:outline-none"
             />
-            <textarea
-              value={newDetail}
-              onChange={(e) => setNewDetail(e.target.value)}
-              placeholder="Add a short note or promise for 2027..."
-              rows={2}
-              maxLength={180}
-              className="mt-2.5 w-full resize-none rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-sm text-[#FFF6EE] placeholder:text-white/35 focus:border-[#E6C28B]/60 focus:outline-none"
-            />
-            <div className="mt-3 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowComposer(false)}
-                className="rounded-full px-4 py-1.5 text-xs text-[#DFCFC9]/70 hover:text-white"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#E6C28B] px-4 py-1.5 text-xs font-semibold text-[#24111D] transition-colors hover:bg-[#f0d1a0]"
-              >
-                <Send className="h-3.5 w-3.5" />
-                <span>Light &amp; Release</span>
-              </button>
-            </div>
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#E6C28B] px-4 py-2 text-xs font-semibold text-[#24111D] hover:bg-[#f0d1a0]"
+            >
+              <Send className="h-3.5 w-3.5" />
+              <span>Release</span>
+            </button>
           </form>
         )}
       </div>
     </section>
   );
 }
-

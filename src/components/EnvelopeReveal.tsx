@@ -45,9 +45,23 @@ export function EnvelopeReveal({
       <div className="paper-grain absolute inset-0 mix-blend-multiply" />
 
       {/* Envelope Stationery Card */}
-      <div className="relative my-auto w-full max-w-lg rounded-[28px] border border-[#C88A6B]/30 bg-[#FFFDFB]/92 p-7 text-center shadow-[0_24px_70px_-22px_rgba(94,23,46,0.16)] sm:p-11">
+      <div className="relative my-auto w-full max-w-lg overflow-hidden rounded-2xl border border-[#C88A6B]/30 bg-[#FFFDFB]/95 p-7 text-center shadow-[0_24px_70px_-22px_rgba(94,23,46,0.16)] sm:p-11">
+        {/* Delicate Envelope V-Flap Line Art */}
+        <svg
+          viewBox="0 0 400 90"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute left-0 top-0 h-16 w-full opacity-35"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 0 L200 76 L400 0"
+            fill="none"
+            stroke="#C88A6B"
+            strokeWidth="1.2"
+          />
+        </svg>
         {/* Fine Inner Stationery Frame */}
-        <div className="pointer-events-none absolute inset-3 rounded-[20px] border border-[#C88A6B]/18" />
+        <div className="pointer-events-none absolute inset-3 rounded-xl border border-[#C88A6B]/18" />
 
         <div className="relative z-10 flex flex-col items-center">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#C88A6B]/25 bg-[#FAF2EC] px-4 py-1.5 text-[11px] font-semibold tracking-[0.22em] text-[#6B213A] uppercase">
@@ -56,15 +70,14 @@ export function EnvelopeReveal({
           </div>
 
           <p className="mt-7 font-serif text-lg italic text-[#7A5A58] sm:text-xl">
-            Prepared especially for
+            For
           </p>
           <h1 className="mt-1 font-serif text-4xl font-medium tracking-tight text-[#32121D] sm:text-5xl">
             {recipientName}
           </h1>
 
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#7A5A58]">
-            {senderName} gathered your year, a constellation, and a few midnight wishes inside.
-            Break the wax seal to begin the soundtrack.
+          <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#7A5A58] sm:text-sm">
+            With warmth from {senderName}
           </p>
 
           {/* Interactive Wax Seal Button */}

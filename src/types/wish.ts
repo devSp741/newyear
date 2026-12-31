@@ -6,10 +6,7 @@ export type MemoryPalette = 'rose' | 'champagne' | 'lavender' | 'plum';
 
 export interface MemoryChapter {
   id: string;
-  month: string;
-  title: string;
   caption: string;
-  tag: string;
   imageUrl?: string;
   palette: MemoryPalette;
 }
@@ -18,12 +15,6 @@ export interface LanternWish {
   id: string;
   title: string;
   detail: string;
-}
-
-export interface WrappedStat {
-  label: string;
-  value: string;
-  note: string;
 }
 
 export interface WishConfig {
@@ -36,7 +27,6 @@ export interface WishConfig {
   headline: string;
   subheadline: string;
   constellationTag: string;
-  wrappedStats: WrappedStat[];
   memories: MemoryChapter[];
   lanterns: LanternWish[];
   letterSalutation: string;
@@ -45,4 +35,3 @@ export interface WishConfig {
   customAudioUrl?: string;
   customAudioLabel?: string;
 }
-

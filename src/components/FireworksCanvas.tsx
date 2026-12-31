@@ -1,9 +1,16 @@
 import { useEffect, useRef } from 'react';
 import { soundEngine } from '../audio/soundEngine';
 
+export interface CustomBurstPoint {
+  x: number;
+  y: number;
+  key: number;
+}
+
 interface FireworksCanvasProps {
   burstKey: number;
   continuous: boolean;
+  customBurst?: CustomBurstPoint | null;
 }
 
 interface Spark {
@@ -34,7 +41,11 @@ const COLORS = [
   '#D4B8E8', // soft starlight lavender
 ];
 
-export function FireworksCanvas({ burstKey, continuous }: FireworksCanvasProps) {
+export function FireworksCanvas({
+  burstKey,
+  continuous,
+  customBurst,
+}: FireworksCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sparksRef = useRef<Spark[]>([]);
   const rocketsRef = useRef<Rocket[]>([]);
@@ -42,7 +53,7 @@ export function FireworksCanvas({ burstKey, continuous }: FireworksCanvasProps) 
   const spawnBurst = (cx: number, cy: number, withSound = true) => {
     const color = COLORS[Math.floor(Math.random() * COLORS.length)];
     const secondary = COLORS[Math.floor(Math.random() * COLORS.length)];
-    const count = 46;
+    const count = 44;
 
     for (let i = 0; i < count; i += 1) {
       const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
@@ -76,6 +87,11 @@ export function FireworksCanvas({ burstKey, continuous }: FireworksCanvasProps) 
       window.clearTimeout(t2);
     };
   }, [burstKey]);
+
+  useEffect(() => {
+    if (!customBurst) return;
+    spawnBurst(customBurst.x, customBurst.y, true);
+  }, [customBurst]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -114,7 +130,6 @@ export function FireworksCanvas({ burstKey, continuous }: FireworksCanvasProps) 
         });
       }
 
-      // Update rockets
       for (let i = rocketsRef.current.length - 1; i >= 0; i -= 1) {
         const r = rocketsRef.current[i];
         r.y += r.vy;
@@ -131,7 +146,6 @@ export function FireworksCanvas({ burstKey, continuous }: FireworksCanvasProps) 
         }
       }
 
-      // Update sparks
       for (let i = sparksRef.current.length - 1; i >= 0; i -= 1) {
         const s = sparksRef.current[i];
         s.trail.push({ x: s.x, y: s.y });
@@ -140,7 +154,7 @@ export function FireworksCanvas({ burstKey, continuous }: FireworksCanvasProps) 
         s.x += s.vx;
         s.y += s.vy;
         s.vx *= 0.975;
-        s.vy = s.vy * 0.975 + 0.045; // gravity
+        s.vy = s.vy * 0.975 + 0.045;
         s.alpha -= s.decay;
 
         if (s.alpha <= 0.02) {
@@ -188,4 +202,3 @@ export function FireworksCanvas({ burstKey, continuous }: FireworksCanvasProps) 
     />
   );
 }
-

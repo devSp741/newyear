@@ -15,22 +15,20 @@ interface Point {
   y: number;
 }
 
-// 12-star coordinates in a 400x360 viewBox
 const CONSTELLATION_POINTS: Record<ConstellationShape, Point[]> = {
-  // Exact graceful wide-curved heart matching reference silhouette
   heart: [
-    { x: 200, y: 128 }, // 0: top center dip
-    { x: 230, y: 86 },  // 1: upper right inner
-    { x: 294, y: 74 },  // 2: upper right peak
-    { x: 334, y: 128 }, // 3: right outer curve
-    { x: 312, y: 205 }, // 4: lower right curve
-    { x: 244, y: 274 }, // 5: lower right taper
-    { x: 200, y: 318 }, // 6: bottom tip
-    { x: 156, y: 274 }, // 7: lower left taper
-    { x: 88, y: 205 },  // 8: lower left curve
-    { x: 66, y: 128 },  // 9: left outer curve
-    { x: 106, y: 74 },  // 10: upper left peak
-    { x: 170, y: 86 },  // 11: upper left inner
+    { x: 200, y: 128 },
+    { x: 230, y: 86 },
+    { x: 294, y: 74 },
+    { x: 334, y: 128 },
+    { x: 312, y: 205 },
+    { x: 244, y: 274 },
+    { x: 200, y: 318 },
+    { x: 156, y: 274 },
+    { x: 88, y: 205 },
+    { x: 66, y: 128 },
+    { x: 106, y: 74 },
+    { x: 170, y: 86 },
   ],
   starburst: [
     { x: 200, y: 58 },
@@ -106,6 +104,7 @@ export function ConstellationCanvas({
   const [connectedCount, setConnectedCount] = useState<number>(1);
   const [isDragging, setIsDragging] = useState(false);
   const [isAutoTracing, setIsAutoTracing] = useState(false);
+  const [pulsingStar, setPulsingStar] = useState<number | null>(null);
   const svgRef = useRef<SVGSVGElement | null>(null);
 
   const isComplete = connectedCount >= points.length;
@@ -142,12 +141,11 @@ export function ConstellationCanvas({
     const sx = ((clientX - rect.left) / rect.width) * 400;
     const sy = ((clientY - rect.top) / rect.height) * 360;
 
-    // Allow hitting the next expected star or jumping smoothly if adjacent
     const nextIdx = connectedCount;
     if (nextIdx < points.length) {
       const target = points[nextIdx];
       const dist = Math.hypot(sx - target.x, sy - target.y);
-      if (dist < 42) {
+      if (dist < 44) {
         soundEngine.playStarNote(nextIdx);
         const updated = nextIdx + 1;
         setConnectedCount(updated);
@@ -159,16 +157,15 @@ export function ConstellationCanvas({
   };
 
   const handleStarTap = (idx: number) => {
-    if (isComplete) return;
-    if (idx === connectedCount) {
+    // Allow playing musical star notes even after constellation completes!
+    if (isComplete) {
       soundEngine.playStarNote(idx);
-      const next = connectedCount + 1;
-      setConnectedCount(next);
-      if (next >= points.length) {
-        soundEngine.playConstellationComplete();
-      }
-    } else if (idx > connectedCount && idx <= connectedCount + 2) {
-      // Generous forgiveness if user taps slightly ahead
+      setPulsingStar(idx);
+      window.setTimeout(() => setPulsingStar(null), 350);
+      return;
+    }
+
+    if (idx === connectedCount || (idx > connectedCount && idx <= connectedCount + 2)) {
       soundEngine.playStarNote(idx);
       const next = idx + 1;
       setConnectedCount(next);
@@ -200,7 +197,7 @@ export function ConstellationCanvas({
       id="constellation-chapter"
       className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-5 py-16 sm:px-8 sm:py-24"
     >
-      {/* Top Floating Pill Header (Directly honoring reference image) */}
+      {/* Top Floating Pill Header */}
       <div className="inline-flex flex-col items-center rounded-2xl border border-[#C88A6B]/22 bg-[#FFFDFB]/95 px-7 py-3.5 text-center shadow-[0_14px_38px_-14px_rgba(94,23,46,0.14)] backdrop-blur-sm sm:rounded-full sm:px-9">
         <div className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.22em] text-[#7A1F3D] uppercase sm:text-[11px]">
           <BadgeIcon className="h-3 w-3 text-[#C43E6B]" fill="currentColor" />
@@ -211,19 +208,18 @@ export function ConstellationCanvas({
         </h3>
       </div>
 
-      {/* Instruction Hint */}
       <p
         className={`mt-4 text-center text-xs tracking-wide transition-colors ${
           isDark ? 'text-[#DFCFC9]/75' : 'text-[#7A5A58]'
         }`}
       >
         {isComplete
-          ? 'Every star aligned — your constellation is complete.'
-          : `Tap or trace star ${connectedCount} of ${points.length} to reveal the dedication`}
+          ? 'Tap any star to play a chime.'
+          : `Drag or tap star ${connectedCount} of ${points.length}`}
       </p>
 
       {/* Interactive SVG Constellation Stage */}
-      <div className="relative mt-4 w-full max-w-[430px] select-none touch-none">
+      <div className="relative mt-3 w-full max-w-[430px] select-none touch-none">
         <svg
           ref={svgRef}
           viewBox="0 0 400 360"
@@ -255,14 +251,12 @@ export function ConstellationCanvas({
             </filter>
           </defs>
 
-          {/* Soft inner glow silhouette */}
           <path
             d={guidePath}
             fill="url(#constellationFill)"
             className="transition-all duration-700"
           />
 
-          {/* Faint Dotted Rose-Gold Guide */}
           <path
             d={guidePath}
             fill="none"
@@ -272,7 +266,6 @@ export function ConstellationCanvas({
             strokeDasharray="4 6"
           />
 
-          {/* Drawn Rose-Gold Line */}
           {activePath && (
             <path
               d={activePath}
@@ -286,10 +279,10 @@ export function ConstellationCanvas({
             />
           )}
 
-          {/* Star Vertices (4-point crisp SVG sparkles) */}
           {points.map((pt, idx) => {
             const isActive = idx < connectedCount;
             const isNext = idx === connectedCount && !isComplete;
+            const isRing = pulsingStar === idx;
 
             return (
               <g
@@ -298,37 +291,41 @@ export function ConstellationCanvas({
                 onClick={() => handleStarTap(idx)}
                 className="cursor-pointer"
               >
-                {/* Invisible generous touch target */}
                 <circle r={24} fill="transparent" />
 
-                {/* Next star subtle pulse ring */}
-                {isNext && (
+                {(isNext || isRing) && (
                   <circle
                     r={14}
                     fill="none"
                     stroke="#D95384"
-                    strokeWidth={1.2}
-                    strokeOpacity={0.55}
+                    strokeWidth={1.4}
+                    strokeOpacity={0.65}
                     className="animate-ping"
                   />
                 )}
 
-                {/* Star bloom halo */}
                 {(isActive || isNext) && (
                   <circle
                     r={isActive ? 10 : 7}
                     fill="#FF6B9E"
-                    fillOpacity={isActive ? 0.26 : 0.14}
+                    fillOpacity={isActive ? 0.28 : 0.14}
                   />
                 )}
 
-                {/* 4-point Sparkle Star Shape */}
                 <path
                   d="M0 -9.5 C1.1 -2.5 2.5 -1.1 9.5 0 C2.5 1.1 1.1 2.5 0 9.5 C-1.1 2.5 -2.5 1.1 -9.5 0 C-2.5 -1.1 -1.1 -2.5 0 -9.5 Z"
                   fill={isActive ? '#F44D87' : isNext ? '#E9779E' : '#D8A38F'}
                   fillOpacity={isActive ? 1 : isNext ? 0.9 : 0.45}
                   className="transition-transform duration-300"
-                  transform={isActive ? 'scale(1.05)' : isNext ? 'scale(0.95)' : 'scale(0.75)'}
+                  transform={
+                    isRing
+                      ? 'scale(1.35)'
+                      : isActive
+                        ? 'scale(1.06)'
+                        : isNext
+                          ? 'scale(0.95)'
+                          : 'scale(0.75)'
+                  }
                 />
               </g>
             );
@@ -336,7 +333,7 @@ export function ConstellationCanvas({
         </svg>
       </div>
 
-      {/* Bottom Floating Name Reveal Pill (Matching Screenshot) */}
+      {/* Bottom Floating Name Reveal Pill */}
       <div
         className={`mt-2 inline-flex items-center gap-2 rounded-full border border-[#C88A6B]/22 bg-[#FFFDFB]/95 px-7 py-2.5 shadow-[0_12px_32px_-12px_rgba(94,23,46,0.16)] transition-all duration-700 ${
           isComplete ? 'scale-100 opacity-100' : 'scale-95 opacity-80'
@@ -345,7 +342,7 @@ export function ConstellationCanvas({
         <span className="font-serif text-lg italic text-[#6B1D3A] sm:text-xl">
           {constellationTag}:{' '}
           <span className="font-medium tracking-wider not-italic uppercase">
-            {isComplete ? recipientName : '•••••'}
+            {isComplete ? recipientName : '______'}
           </span>
         </span>
         <BadgeIcon
@@ -368,7 +365,7 @@ export function ConstellationCanvas({
           }`}
         >
           <Wand2 className="h-3.5 w-3.5 text-[#C88A6B]" />
-          <span>{isComplete ? 'Replay Constellation' : 'Trace Automatically'}</span>
+          <span>{isComplete ? 'Replay' : 'Auto Connect'}</span>
         </button>
 
         {connectedCount > 1 && (
@@ -389,4 +386,3 @@ export function ConstellationCanvas({
     </section>
   );
 }
-

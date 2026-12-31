@@ -12,15 +12,15 @@ import { ConstellationCanvas } from './components/ConstellationCanvas';
 import { CountdownHero } from './components/CountdownHero';
 import { CustomizeDrawer } from './components/CustomizeDrawer';
 import { EnvelopeReveal } from './components/EnvelopeReveal';
-import { FireworksCanvas } from './components/FireworksCanvas';
-import { MemoryCalendar } from './components/MemoryCalendar';
+import { FireworksCanvas, type CustomBurstPoint } from './components/FireworksCanvas';
+import { MemoryGallery } from './components/MemoryGallery';
 import { MusicPlayerPill } from './components/MusicPlayerPill';
 import { SkyLanterns } from './components/SkyLanterns';
 import { ToastLetter } from './components/ToastLetter';
 import { buildShareUrl, hydrateWishFromUrl } from './data/presets';
-import type { LanternWish, WishConfig } from './types/wish';
+import type { LanternWish, MemoryChapter, WishConfig } from './types/wish';
 
-const STORAGE_DRAFT_KEY = 'newyear_2027_keepsake_draft_v1';
+const STORAGE_DRAFT_KEY = 'newyear_2027_keepsake_draft_v3';
 
 export function App() {
   const initialHydration = useMemo(() => hydrateWishFromUrl(), []);
@@ -49,6 +49,7 @@ export function App() {
   const [toastCelebration, setToastCelebration] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
   const [fireworksBurstKey, setFireworksBurstKey] = useState(0);
+  const [customBurst, setCustomBurst] = useState<CustomBurstPoint | null>(null);
   const [scrollNightMix, setScrollNightMix] = useState(0);
   const [copiedQuick, setCopiedQuick] = useState(false);
 
@@ -60,7 +61,6 @@ export function App() {
     };
   }, []);
 
-  // Persist sender edits locally when not viewing someone else's ?w= link
   useEffect(() => {
     if (initialHydration.isPreview) return;
     try {
@@ -77,7 +77,6 @@ export function App() {
     }
   }, [config, initialHydration.isPreview]);
 
-  // Detect optional /audio/song.mp3 drop-in + sync custom URL if provided
   useEffect(() => {
     void soundEngine.detectLocalSlot();
     if (config.customAudioUrl) {
@@ -85,7 +84,6 @@ export function App() {
     }
   }, [config.customAudioUrl, config.customAudioLabel]);
 
-  // Smooth scroll-driven Hybrid Ivory -> Midnight Velvet crossfade
   useEffect(() => {
     const onScroll = () => {
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
@@ -94,7 +92,6 @@ export function App() {
         return;
       }
       const progress = window.scrollY / docHeight;
-      // Stay warm editorial through Hero + Constellation, crossfade smoothly after 42% scroll
       const mix = Math.max(0, Math.min(1, (progress - 0.38) / 0.24));
       setScrollNightMix(mix);
     };
@@ -137,10 +134,21 @@ export function App() {
     }
   };
 
+  const handleSpawnFireworkAt = (x: number, y: number) => {
+    setCustomBurst({ x, y, key: Date.now() + Math.random() });
+  };
+
   const handleAddLantern = (wish: LanternWish) => {
     setConfig((prev) => ({
       ...prev,
       lanterns: [...prev.lanterns, wish],
+    }));
+  };
+
+  const handleUpdateMemories = (memories: MemoryChapter[]) => {
+    setConfig((prev) => ({
+      ...prev,
+      memories,
     }));
   };
 
@@ -157,16 +165,14 @@ export function App() {
 
   return (
     <div className="relative min-h-screen">
-      {/* Hybrid Scroll-Responsive Atmosphere */}
       <AmbientBackdrop nightMix={effectiveNightMix} />
 
-      {/* Champagne Fireworks Canvas */}
       <FireworksCanvas
         burstKey={fireworksBurstKey}
         continuous={midnightMode || toastCelebration}
+        customBurst={customBurst}
       />
 
-      {/* Chapter 0: Wax-Seal Envelope Gate */}
       {!entered && (
         <EnvelopeReveal
           recipientName={config.recipientName}
@@ -177,7 +183,6 @@ export function App() {
         />
       )}
 
-      {/* Top Floating Studio / Share Pill */}
       {entered && (
         <header className="fixed right-4 top-4 z-40 flex items-center gap-2 sm:right-6 sm:top-6">
           {!isRecipientPreview ? (
@@ -235,7 +240,6 @@ export function App() {
         </header>
       )}
 
-      {/* Main Keepsake Chapters */}
       <main
         className={`relative z-10 transition-opacity duration-700 ${
           entered ? 'opacity-100' : 'pointer-events-none opacity-0'
@@ -245,6 +249,7 @@ export function App() {
           config={config}
           midnightMode={midnightMode}
           onToggleMidnight={handleToggleMidnight}
+          onSpawnFireworkAt={handleSpawnFireworkAt}
         />
 
         <ConstellationCanvas
@@ -254,7 +259,12 @@ export function App() {
           nightMix={effectiveNightMix}
         />
 
-        <MemoryCalendar config={config} nightMix={effectiveNightMix} />
+        <MemoryGallery
+          config={config}
+          nightMix={effectiveNightMix}
+          isPreview={isRecipientPreview}
+          onUpdateMemories={handleUpdateMemories}
+        />
 
         <SkyLanterns
           lanterns={config.lanterns}
@@ -275,15 +285,15 @@ export function App() {
               toastTimerRef.current = null;
             }, 6500);
           }}
+          onSpawnFireworkAt={handleSpawnFireworkAt}
         />
 
-        {/* Quiet Editorial Footer */}
         <footer className="relative z-10 border-t border-white/10 px-5 pb-24 pt-8 text-center text-xs text-[#DFCFC9]/65 sm:pb-12">
           <div className="mx-auto flex max-w-3xl flex-col items-center justify-between gap-3 sm:flex-row">
             <span className="inline-flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-[#E6C28B]" />
               <span>
-                Crafted with warmth for {config.recipientName} · {config.targetYear}
+                From {config.senderName} to {config.recipientName} — {config.targetYear}
               </span>
             </span>
 
@@ -303,10 +313,8 @@ export function App() {
         </footer>
       </main>
 
-      {/* Floating Minimal Music Pill */}
       {entered && <MusicPlayerPill nightMix={effectiveNightMix} />}
 
-      {/* Personalize & Share Studio Drawer */}
       <CustomizeDrawer
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
@@ -322,4 +330,3 @@ export function App() {
 }
 
 export default App;
-

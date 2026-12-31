@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  Calendar,
   Check,
   Copy,
   Eye,
@@ -8,6 +7,7 @@ import {
   Flame,
   Heart,
   Home,
+  Images,
   Link,
   Music,
   Plus,
@@ -32,6 +32,7 @@ import type {
   WishConfig,
 } from '../types/wish';
 import { BUILTIN_TRACKS, soundEngine, type AudioEngineState } from '../audio/soundEngine';
+import { compressImageFile } from '../utils/imageCompress';
 
 interface CustomizeDrawerProps {
   isOpen: boolean;
@@ -112,20 +113,25 @@ export function CustomizeDrawer({
     onChange({ ...config, memories: nextMemories });
   };
 
-  const handleMemoryPhotoUpload = (idx: number, e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleMemoryPhotoUpload = async (
+    idx: number,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const objUrl = URL.createObjectURL(file);
-    updateMemory(idx, { imageUrl: objUrl });
+    try {
+      const compressed = await compressImageFile(file);
+      updateMemory(idx, { imageUrl: compressed });
+    } catch {
+      const objUrl = URL.createObjectURL(file);
+      updateMemory(idx, { imageUrl: objUrl });
+    }
   };
 
   const addMemory = () => {
     const next: MemoryChapter = {
       id: `mem-${Date.now()}`,
-      month: `Month ${config.targetYear - 1}`,
-      title: 'A Quiet Favourite Moment',
-      caption: 'Write what made this day unforgettable.',
-      tag: 'Memory',
+      caption: 'A quiet favourite moment.',
       palette: 'rose',
     };
     onChange({ ...config, memories: [...config.memories, next] });
@@ -173,8 +179,8 @@ export function CustomizeDrawer({
         <div className="flex gap-1 border-b border-[#C88A6B]/18 bg-[#FAF2EC]/65 px-4 py-2 sm:px-6">
           {[
             { id: 'basics' as TabKey, label: 'Basics & Song', icon: Music },
-            { id: 'letter' as TabKey, label: 'Letter & Wishes', icon: Feather },
-            { id: 'memories' as TabKey, label: '2026 Memories', icon: Calendar },
+            { id: 'letter' as TabKey, label: 'Note & Wishes', icon: Feather },
+            { id: 'memories' as TabKey, label: 'Photos', icon: Images },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -541,7 +547,7 @@ export function CustomizeDrawer({
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <p className="text-xs text-[#7A5A58]">
-                  Customize your {config.targetYear - 1} flip calendar chapters.
+                  Add photos &amp; short 1-line captions.
                 </p>
                 <button
                   type="button"
@@ -549,7 +555,7 @@ export function CustomizeDrawer({
                   className="inline-flex items-center gap-1 rounded-full bg-[#6B213A] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#52162A]"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Add Page</span>
+                  <span>Add Frame</span>
                 </button>
               </div>
 
@@ -560,13 +566,13 @@ export function CustomizeDrawer({
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold tracking-wider text-[#6B213A] uppercase">
-                      Page {idx + 1}
+                      Frame {idx + 1}
                     </span>
                     {config.memories.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeMemory(idx)}
-                        aria-label="Remove memory page"
+                        aria-label="Remove photo frame"
                         className="text-[#8E625D] hover:text-[#6B213A]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -574,56 +580,32 @@ export function CustomizeDrawer({
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
-                    <input
-                      type="text"
-                      value={memory.month}
-                      placeholder="Month"
-                      onChange={(e) => updateMemory(idx, { month: e.target.value })}
-                      className="rounded-lg border border-[#C88A6B]/25 bg-white px-2.5 py-1.5 text-xs focus:border-[#6B213A] focus:outline-none"
-                    />
-                    <input
-                      type="text"
-                      value={memory.tag}
-                      placeholder="Tag"
-                      onChange={(e) => updateMemory(idx, { tag: e.target.value })}
-                      className="rounded-lg border border-[#C88A6B]/25 bg-white px-2.5 py-1.5 text-xs focus:border-[#6B213A] focus:outline-none"
-                    />
-                  </div>
-
                   <input
                     type="text"
-                    value={memory.title}
-                    placeholder="Memory title"
-                    onChange={(e) => updateMemory(idx, { title: e.target.value })}
-                    className="w-full rounded-lg border border-[#C88A6B]/25 bg-white px-2.5 py-1.5 text-xs font-semibold focus:border-[#6B213A] focus:outline-none"
-                  />
-
-                  <textarea
-                    rows={2}
                     value={memory.caption}
-                    placeholder="Memory caption"
+                    placeholder="Short caption..."
+                    maxLength={80}
                     onChange={(e) => updateMemory(idx, { caption: e.target.value })}
-                    className="w-full resize-none rounded-lg border border-[#C88A6B]/25 bg-white px-2.5 py-1.5 text-xs focus:border-[#6B213A] focus:outline-none"
+                    className="w-full rounded-lg border border-[#C88A6B]/25 bg-white px-2.5 py-2 text-xs focus:border-[#6B213A] focus:outline-none"
                   />
 
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
                     <input
                       type="url"
                       value={memory.imageUrl?.startsWith('http') ? memory.imageUrl : ''}
-                      placeholder="Optional photo URL (https://...)"
+                      placeholder="Optional image URL (https://...)"
                       onChange={(e) =>
                         updateMemory(idx, { imageUrl: e.target.value || undefined })
                       }
                       className="min-w-0 flex-1 rounded-lg border border-[#C88A6B]/25 bg-white px-2.5 py-1.5 text-[11px] focus:border-[#6B213A] focus:outline-none"
                     />
-                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#C88A6B]/35 bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#6B213A] hover:bg-[#FAF2EC]">
+                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[#C88A6B]/35 bg-white px-3 py-1.5 text-[11px] font-medium text-[#6B213A] hover:bg-[#FAF2EC]">
                       <Upload className="h-3 w-3" />
-                      <span>Photo</span>
+                      <span>Upload Photo</span>
                       <input
                         type="file"
                         accept="image/*"
-                        onChange={(e) => handleMemoryPhotoUpload(idx, e)}
+                        onChange={(e) => void handleMemoryPhotoUpload(idx, e)}
                         className="hidden"
                       />
                     </label>
