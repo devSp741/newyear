@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  --font-display: "Instrument Serif", "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --color-ivory: #FAF2EC;
+  --color-blush: #F5E5DC;
+  --color-paper: #FFFDFB;
+  --color-wine: #6B213A;
+  --color-espresso: #32121D;
+  --color-taupe: #7A5A58;
+  --color-rosegold: #C88A6B;
+  --color-rosegold-light: #DFA992;
+  --color-champagne: #E6C28B;
+  --color-midnight: #0C0913;
+  --color-twilight: #24111D;
+}
+
+@layer base {
+  html {
+    background-color: #FAF2EC;
+    color: #32121D;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+}
+
+.tabular-nums-clean {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) translateX(0px);
+  }
+  50% {
+    transform: translateY(-10px) translateX(4px);
+  }
+}
+
+@keyframes floatLantern {
+  0%, 100% {
+    transform: translateY(0px) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(1deg);
+  }
+}
+
+@keyframes eqPulse {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes sealHalo {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 0.8;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 7s ease-in-out infinite;
+}
+
+.animate-float-lantern {
+  animation: floatLantern 5.5s ease-in-out infinite;
+}
+
+.animate-seal-halo {
+  animation: sealHalo 3.2s ease-in-out infinite;
+}
+
+.eq-bar-1 {
+  animation: eqPulse 0.9s ease-in-out infinite;
+}
+.eq-bar-2 {
+  animation: eqPulse 0.7s ease-in-out 0.2s infinite;
+}
+.eq-bar-3 {
+  animation: eqPulse 1.05s ease-in-out 0.4s infinite;
+}
+.eq-bar-4 {
+  animation: eqPulse 0.8s ease-in-out 0.1s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float-slow,
+  .animate-float-lantern,
+  .animate-seal-halo,
+  .eq-bar-1,
+  .eq-bar-2,
+  .eq-bar-3,
+  .eq-bar-4 {
+    animation: none !important;
+  }
+}
+
