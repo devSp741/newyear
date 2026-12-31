@@ -5,6 +5,7 @@ export interface CustomBurstPoint {
   x: number;
   y: number;
   key: number;
+  kind?: 'tap' | 'firework';
 }
 
 interface FireworksCanvasProps {
@@ -23,6 +24,15 @@ interface Spark {
   size: number;
   color: string;
   trail: Array<{ x: number; y: number }>;
+}
+
+interface Ripple {
+  x: number;
+  y: number;
+  radius: number;
+  maxRadius: number;
+  alpha: number;
+  color: string;
 }
 
 interface Rocket {
@@ -48,24 +58,34 @@ export function FireworksCanvas({
 }: FireworksCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const sparksRef = useRef<Spark[]>([]);
+  const ripplesRef = useRef<Ripple[]>([]);
   const rocketsRef = useRef<Rocket[]>([]);
 
-  const spawnBurst = (cx: number, cy: number, withSound = true) => {
+  const spawnBurst = (cx: number, cy: number, withSound = true, count = 42) => {
     const color = COLORS[Math.floor(Math.random() * COLORS.length)];
     const secondary = COLORS[Math.floor(Math.random() * COLORS.length)];
-    const count = 44;
+
+    ripplesRef.current.push({
+      x: cx,
+      y: cy,
+      radius: 4,
+      maxRadius: count > 24 ? 76 : 48,
+      alpha: 0.65,
+      color,
+    });
 
     for (let i = 0; i < count; i += 1) {
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.14;
-      const speed = Math.random() * 4.2 + 1.8;
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+      const maxSpeed = count > 24 ? 4.2 : 2.9;
+      const speed = Math.random() * maxSpeed + 1.2;
       sparksRef.current.push({
         x: cx,
         y: cy,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         alpha: 1,
-        decay: Math.random() * 0.012 + 0.011,
-        size: Math.random() * 1.9 + 1.0,
+        decay: Math.random() * 0.014 + (count > 24 ? 0.011 : 0.022),
+        size: Math.random() * 1.8 + 1.0,
         color: i % 3 === 0 ? secondary : color,
         trail: [],
       });
@@ -79,9 +99,9 @@ export function FireworksCanvas({
     if (burstKey === 0) return;
     const width = window.innerWidth;
     const height = window.innerHeight;
-    spawnBurst(width * 0.5, height * 0.3, true);
-    const t1 = window.setTimeout(() => spawnBurst(width * 0.28, height * 0.24, true), 320);
-    const t2 = window.setTimeout(() => spawnBurst(width * 0.72, height * 0.27, true), 620);
+    spawnBurst(width * 0.5, height * 0.3, true, 44);
+    const t1 = window.setTimeout(() => spawnBurst(width * 0.28, height * 0.24, true, 40), 320);
+    const t2 = window.setTimeout(() => spawnBurst(width * 0.72, height * 0.27, true, 40), 620);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
@@ -90,7 +110,11 @@ export function FireworksCanvas({
 
   useEffect(() => {
     if (!customBurst) return;
-    spawnBurst(customBurst.x, customBurst.y, true);
+    if (customBurst.kind === 'tap') {
+      spawnBurst(customBurst.x, customBurst.y, false, 18);
+    } else {
+      spawnBurst(customBurst.x, customBurst.y, true, 38);
+    }
   }, [customBurst]);
 
   useEffect(() => {
@@ -130,6 +154,24 @@ export function FireworksCanvas({
         });
       }
 
+      // Draw expanding tap ripples
+      for (let i = ripplesRef.current.length - 1; i >= 0; i -= 1) {
+        const rp = ripplesRef.current[i];
+        rp.radius += (rp.maxRadius - rp.radius) * 0.14;
+        rp.alpha -= 0.025;
+        if (rp.alpha <= 0.02) {
+          ripplesRef.current.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = rp.color;
+        ctx.globalAlpha = rp.alpha;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
       for (let i = rocketsRef.current.length - 1; i >= 0; i -= 1) {
         const r = rocketsRef.current[i];
         r.y += r.vy;
@@ -141,7 +183,7 @@ export function FireworksCanvas({
         ctx.fill();
 
         if (r.y <= r.targetY || r.vy >= -1.2) {
-          spawnBurst(r.x, r.y, Math.random() > 0.35);
+          spawnBurst(r.x, r.y, Math.random() > 0.35, 42);
           rocketsRef.current.splice(i, 1);
         }
       }
@@ -154,7 +196,7 @@ export function FireworksCanvas({
         s.x += s.vx;
         s.y += s.vy;
         s.vx *= 0.975;
-        s.vy = s.vy * 0.975 + 0.045;
+        s.vy = s.vy * 0.975 + 0.04;
         s.alpha -= s.decay;
 
         if (s.alpha <= 0.02) {

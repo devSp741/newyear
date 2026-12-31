@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Feather, Heart, PartyPopper, Sparkles, Wine } from 'lucide-react';
 import type { WishConfig } from '../types/wish';
+import { HAPTICS, triggerHaptic } from '../utils/haptics';
+import { soundEngine } from '../audio/soundEngine';
 
 interface ToastLetterProps {
   config: WishConfig;
@@ -17,12 +19,17 @@ export function ToastLetter({
 
   const handleToast = () => {
     setToasted(true);
+    triggerHaptic(HAPTICS.toast);
+    soundEngine.duckForInteraction();
     onRaiseToast();
   };
 
   const handleBackdropTap = (e: React.MouseEvent<HTMLElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
     if (toasted) {
+      e.stopPropagation();
+      triggerHaptic(HAPTICS.tap);
+      soundEngine.duckForInteraction();
       onSpawnFireworkAt(e.clientX, e.clientY);
     }
   };

@@ -19,14 +19,12 @@
 }
 
 @layer base {
-  html {
+  html,
+  body {
     background-color: #FAF2EC;
     color: #32121D;
     font-family: var(--font-sans);
-  }
-
-  body {
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 }
 

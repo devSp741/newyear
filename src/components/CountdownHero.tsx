@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { ArrowDown, Clock, Heart, PartyPopper, Sparkles } from 'lucide-react';
 import type { WishConfig } from '../types/wish';
+import { HAPTICS, triggerHaptic } from '../utils/haptics';
+import { soundEngine } from '../audio/soundEngine';
 
 interface CountdownHeroProps {
   config: WishConfig;
@@ -58,6 +60,9 @@ export function CountdownHero({
 
   const handleSkyTap = (e: React.MouseEvent<HTMLElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
+    e.stopPropagation();
+    triggerHaptic(HAPTICS.tap);
+    soundEngine.duckForInteraction();
     onSpawnFireworkAt(e.clientX, e.clientY);
   };
 
@@ -156,7 +161,11 @@ export function CountdownHero({
           {!time.hasArrived && (
             <button
               type="button"
-              onClick={onToggleMidnight}
+              onClick={() => {
+                triggerHaptic(HAPTICS.toast);
+                soundEngine.duckForInteraction();
+                onToggleMidnight();
+              }}
               className={`inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-medium tracking-wide transition-all ${
                 showCelebration
                   ? 'border-[#E6C28B]/35 bg-white/[0.05] text-[#F9E3C6] hover:bg-white/[0.1]'

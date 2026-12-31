@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Heart, MailOpen, Music, VolumeX } from 'lucide-react';
+import { HAPTICS, triggerHaptic } from '../utils/haptics';
 
 interface EnvelopeRevealProps {
   recipientName: string;
@@ -20,6 +21,7 @@ export function EnvelopeReveal({
 
   const handleTrigger = (withSound: boolean) => {
     if (isOpening) return;
+    triggerHaptic(HAPTICS.seal);
     // Unlock Web Audio / HTMLAudio synchronously inside the click gesture for iOS & mobile browsers
     onUnlockAudio(withSound);
     setIsOpening(true);

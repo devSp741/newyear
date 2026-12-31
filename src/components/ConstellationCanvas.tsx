@@ -2,6 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Heart, RotateCcw, Sparkles, Star, Wand2 } from 'lucide-react';
 import type { ConstellationShape } from '../types/wish';
 import { soundEngine } from '../audio/soundEngine';
+import { HAPTICS, triggerHaptic } from '../utils/haptics';
+
+interface ConstellationCanvasProps {
+  recipientName: string;
+  constellationTag: string;
+  shape: ConstellationShape;
+  nightMix: number;
+  onCompleteCelebration?: () => void;
+}
 
 interface ConstellationCanvasProps {
   recipientName: string;
@@ -99,6 +108,7 @@ export function ConstellationCanvas({
   constellationTag,
   shape,
   nightMix,
+  onCompleteCelebration,
 }: ConstellationCanvasProps) {
   const points = CONSTELLATION_POINTS[shape];
   const [connectedCount, setConnectedCount] = useState<number>(1);
@@ -119,6 +129,8 @@ export function ConstellationCanvas({
     if (connectedCount >= points.length) {
       setIsAutoTracing(false);
       soundEngine.playConstellationComplete();
+      triggerHaptic(HAPTICS.complete);
+      onCompleteCelebration?.();
       return;
     }
     const timer = window.setTimeout(() => {
@@ -126,7 +138,7 @@ export function ConstellationCanvas({
       setConnectedCount((prev) => prev + 1);
     }, 150);
     return () => window.clearTimeout(timer);
-  }, [isAutoTracing, connectedCount, points.length]);
+  }, [isAutoTracing, connectedCount, points.length, onCompleteCelebration]);
 
   const guidePath = useMemo(() => buildClosedCurvePath(points, true), [points]);
   const activePoints = useMemo(() => points.slice(0, connectedCount), [points, connectedCount]);
@@ -134,6 +146,16 @@ export function ConstellationCanvas({
     () => buildClosedCurvePath(activePoints, isComplete),
     [activePoints, isComplete]
   );
+
+  const isNearTargetStar = (clientX: number, clientY: number): boolean => {
+    if (isComplete || !svgRef.current) return false;
+    const rect = svgRef.current.getBoundingClientRect();
+    const sx = ((clientX - rect.left) / rect.width) * 400;
+    const sy = ((clientY - rect.top) / rect.height) * 360;
+    const target = points[connectedCount];
+    if (!target) return false;
+    return Math.hypot(sx - target.x, sy - target.y) < 52;
+  };
 
   const advanceIfClose = (clientX: number, clientY: number) => {
     if (isComplete || !svgRef.current) return;
@@ -145,21 +167,27 @@ export function ConstellationCanvas({
     if (nextIdx < points.length) {
       const target = points[nextIdx];
       const dist = Math.hypot(sx - target.x, sy - target.y);
-      if (dist < 44) {
+      if (dist < 46) {
+        soundEngine.duckForInteraction();
         soundEngine.playStarNote(nextIdx);
+        triggerHaptic(HAPTICS.star);
         const updated = nextIdx + 1;
         setConnectedCount(updated);
         if (updated >= points.length) {
           soundEngine.playConstellationComplete();
+          triggerHaptic(HAPTICS.complete);
+          onCompleteCelebration?.();
         }
       }
     }
   };
 
   const handleStarTap = (idx: number) => {
+    soundEngine.duckForInteraction();
     // Allow playing musical star notes even after constellation completes!
     if (isComplete) {
       soundEngine.playStarNote(idx);
+      triggerHaptic(HAPTICS.star);
       setPulsingStar(idx);
       window.setTimeout(() => setPulsingStar(null), 350);
       return;
@@ -167,10 +195,13 @@ export function ConstellationCanvas({
 
     if (idx === connectedCount || (idx > connectedCount && idx <= connectedCount + 2)) {
       soundEngine.playStarNote(idx);
+      triggerHaptic(HAPTICS.star);
       const next = idx + 1;
       setConnectedCount(next);
       if (next >= points.length) {
         soundEngine.playConstellationComplete();
+        triggerHaptic(HAPTICS.complete);
+        onCompleteCelebration?.();
       }
     }
   };
@@ -218,15 +249,17 @@ export function ConstellationCanvas({
           : `Drag or tap star ${connectedCount} of ${points.length}`}
       </p>
 
-      {/* Interactive SVG Constellation Stage */}
-      <div className="relative mt-3 w-full max-w-[430px] select-none touch-none">
+      {/* Interactive SVG Constellation Stage (touch-pan-y keeps mobile scroll smooth!) */}
+      <div className="relative mt-3 w-full max-w-[430px] select-none touch-pan-y">
         <svg
           ref={svgRef}
           viewBox="0 0 400 360"
           className="h-auto w-full overflow-visible"
           onPointerDown={(e) => {
-            setIsDragging(true);
-            advanceIfClose(e.clientX, e.clientY);
+            if (isNearTargetStar(e.clientX, e.clientY)) {
+              setIsDragging(true);
+              advanceIfClose(e.clientX, e.clientY);
+            }
           }}
           onPointerMove={(e) => {
             if (isDragging) advanceIfClose(e.clientX, e.clientY);

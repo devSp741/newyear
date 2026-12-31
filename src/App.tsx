@@ -19,6 +19,7 @@ import { SkyLanterns } from './components/SkyLanterns';
 import { ToastLetter } from './components/ToastLetter';
 import { buildShareUrlWithReport, hydrateWishFromUrl } from './data/presets';
 import type { LanternWish, MemoryChapter, WishConfig } from './types/wish';
+import { HAPTICS, triggerHaptic } from './utils/haptics';
 
 const STORAGE_DRAFT_KEY = 'newyear_2027_keepsake_draft_v4';
 
@@ -138,7 +139,15 @@ export function App() {
   };
 
   const handleSpawnFireworkAt = (x: number, y: number) => {
-    setCustomBurst({ x, y, key: Date.now() + Math.random() });
+    setCustomBurst({ x, y, key: Date.now() + Math.random(), kind: 'firework' });
+  };
+
+  const handleGlobalTapEffect = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('button, input, textarea, label, a, svg')) return;
+    soundEngine.duckForInteraction();
+    triggerHaptic(HAPTICS.tap);
+    setCustomBurst({ x: e.clientX, y: e.clientY, key: Date.now() + Math.random(), kind: 'tap' });
   };
 
   const handleAddLantern = (wish: LanternWish) => {
@@ -247,6 +256,7 @@ export function App() {
       )}
 
       <main
+        onClick={handleGlobalTapEffect}
         className={`relative z-10 transition-opacity duration-700 ${
           entered ? 'opacity-100' : 'pointer-events-none opacity-0'
         }`}
@@ -263,6 +273,7 @@ export function App() {
           constellationTag={config.constellationTag}
           shape={config.constellationShape}
           nightMix={effectiveNightMix}
+          onCompleteCelebration={() => setFireworksBurstKey((k) => k + 1)}
         />
 
         <MemoryGallery

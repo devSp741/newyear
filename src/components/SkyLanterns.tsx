@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Check, Flame, Plus, Send, Sparkles } from 'lucide-react';
 import type { LanternWish } from '../types/wish';
 import { soundEngine } from '../audio/soundEngine';
+import { HAPTICS, triggerHaptic } from '../utils/haptics';
 
 interface SkyLanternsProps {
   lanterns: LanternWish[];
@@ -35,6 +36,8 @@ export function SkyLanterns({
 
   const handleLightLantern = (wish: LanternWish) => {
     setSelectedId(wish.id);
+    triggerHaptic(HAPTICS.lantern);
+    soundEngine.duckForInteraction();
     if (!litIds.has(wish.id)) {
       soundEngine.playLanternLaunch();
       setLitIds((prev) => new Set(prev).add(wish.id));

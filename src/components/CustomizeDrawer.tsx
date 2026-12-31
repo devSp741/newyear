@@ -673,7 +673,7 @@ export function CustomizeDrawer({
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700" />
               <span>
                 {shareReport.skippedPhotosCount > 0
-                  ? `${shareReport.embeddedPhotosCount} uploaded photo(s) link me include ho gayi hain; URL size limit ki wajah se ${shareReport.skippedPhotosCount} extra local photo ke liye https:// image link paste karein.`
+                  ? `${shareReport.skippedPhotosCount} full-size photo(s) URL size limit se badi hone ki wajah se link me include nahi hui — full-quality share karne ke liye https:// image link paste karein.`
                   : 'Local uploaded audio file URL me nahi ja sakti; default O Karam Khudaya Hai song ya https:// audio URL use karein.'}
               </span>
             </div>

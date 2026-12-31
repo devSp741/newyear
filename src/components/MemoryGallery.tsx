@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import type { MemoryChapter, MemoryPalette, WishConfig } from '../types/wish';
 import { compressImageFile } from '../utils/imageCompress';
+import { soundEngine } from '../audio/soundEngine';
+import { HAPTICS, triggerHaptic } from '../utils/haptics';
 
 interface MemoryGalleryProps {
   config: WishConfig;
@@ -51,7 +53,7 @@ export function MemoryGallery({
   onUpdateMemories,
 }: MemoryGalleryProps) {
   const [activeIdx, setActiveIdx] = useState(0);
-  const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
   const memories = config.memories;
   const safeIndex = Math.min(activeIdx, Math.max(0, memories.length - 1));
   const isDark = nightMix > 0.55;
@@ -61,10 +63,14 @@ export function MemoryGallery({
   }, [config.preset]);
 
   const goPrev = () => {
+    triggerHaptic(HAPTICS.cardFlip);
+    soundEngine.duckForInteraction();
     setActiveIdx((prev) => (prev === 0 ? memories.length - 1 : prev - 1));
   };
 
   const goNext = () => {
+    triggerHaptic(HAPTICS.cardFlip);
+    soundEngine.duckForInteraction();
     setActiveIdx((prev) => (prev === memories.length - 1 ? 0 : prev + 1));
   };
 
@@ -137,14 +143,22 @@ export function MemoryGallery({
       {/* Interactive 3D Polaroid Photo Stack */}
       <div className="mx-auto mt-10 max-w-md sm:mt-12">
         <div
-          className="relative h-[430px] select-none sm:h-[470px]"
-          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          className="relative h-[430px] select-none touch-pan-y sm:h-[470px]"
+          onTouchStart={(e) =>
+            setTouchStart({
+              x: e.touches[0].clientX,
+              y: e.touches[0].clientY,
+            })
+          }
           onTouchEnd={(e) => {
-            if (touchStartX === null) return;
-            const delta = e.changedTouches[0].clientX - touchStartX;
-            if (delta > 40) goPrev();
-            if (delta < -40) goNext();
-            setTouchStartX(null);
+            if (!touchStart) return;
+            const dx = e.changedTouches[0].clientX - touchStart.x;
+            const dy = e.changedTouches[0].clientY - touchStart.y;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+              if (dx > 0) goPrev();
+              else goNext();
+            }
+            setTouchStart(null);
           }}
         >
           {memories.map((item, idx) => {

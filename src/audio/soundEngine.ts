@@ -98,6 +98,13 @@ class SoundEngine {
   private nextStepTime = 0;
   private currentStep = 0;
 
+  private isDucked = false;
+  private duckRestoreTimer: number | null = null;
+  private volumeRampTimer: number | null = null;
+  private currentElementVol = 0.78;
+  private readonly normalElementVol = 0.78;
+  private readonly duckedElementVol = 0.32;
+
   private listeners = new Set<Listener>();
 
   constructor() {
@@ -296,12 +303,66 @@ class SoundEngine {
     this.isMuted = !this.isMuted;
     const ctx = this.ctx;
     if (ctx && this.masterGain) {
-      this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : 0.42, ctx.currentTime, 0.06);
+      const target = this.isMuted ? 0 : this.isDucked ? 0.18 : 0.42;
+      this.masterGain.gain.setTargetAtTime(target, ctx.currentTime, 0.06);
     }
     if (this.customAudioEl) {
       this.customAudioEl.muted = this.isMuted;
     }
     this.emit();
+  }
+
+  /**
+   * Smoothly lowers music volume during screen interaction, then restores gently.
+   */
+  public duckForInteraction(): void {
+    if (!this.isPlaying || this.isMuted) return;
+
+    this.isDucked = true;
+    this.rampVolume(this.duckedElementVol, 0.18);
+
+    if (this.duckRestoreTimer !== null) {
+      window.clearTimeout(this.duckRestoreTimer);
+    }
+    this.duckRestoreTimer = window.setTimeout(() => {
+      this.isDucked = false;
+      this.rampVolume(this.normalElementVol, 0.42);
+      this.duckRestoreTimer = null;
+    }, 2200);
+  }
+
+  private rampVolume(targetElVol: number, targetSynthGain: number): void {
+    if (this.ctx && this.masterGain && !this.isMuted) {
+      this.masterGain.gain.setTargetAtTime(targetSynthGain, this.ctx.currentTime, 0.18);
+    }
+    if (!this.customAudioEl) return;
+
+    if (this.volumeRampTimer !== null) {
+      window.clearInterval(this.volumeRampTimer);
+    }
+    const el = this.customAudioEl;
+    this.volumeRampTimer = window.setInterval(() => {
+      const diff = targetElVol - this.currentElementVol;
+      if (Math.abs(diff) < 0.02) {
+        this.currentElementVol = targetElVol;
+        try {
+          el.volume = targetElVol;
+        } catch {
+          // Ignore on read-only mobile volume devices
+        }
+        if (this.volumeRampTimer !== null) {
+          window.clearInterval(this.volumeRampTimer);
+          this.volumeRampTimer = null;
+        }
+        return;
+      }
+      this.currentElementVol += diff * 0.25;
+      try {
+        el.volume = Math.max(0, Math.min(1, this.currentElementVol));
+      } catch {
+        // Ignore on read-only mobile volume devices
+      }
+    }, 45);
   }
 
   public nextTrack(): void {
